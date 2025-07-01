@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stromy"
+version = "0.1.0"
+description = "A Python library for initializing folder trees, prompts and response format files template."
+authors = [
+    { name = "Corentin Merle", email = "corentin.merle@hotmail.com" }
+]
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "langgraph-cli[inmem]",
+    "pydantic",
+    "langchain_community"
+]
+
+[project.optional-dependencies]
+test = []
+
+[project.scripts]
+stromy-init = "stromy.cli.cli:init_folder_tree"
+stromy-preload = "stromy.cli.cli:preload_documents"
+
+[tool.setuptools.packages.find]
+include = ["stromy*"]
+
+[tool.setuptools]
+include-package-data = true
