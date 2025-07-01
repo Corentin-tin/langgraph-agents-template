@@ -1,0 +1,20 @@
+--- Context ---
+
+This is the context of the article you are analyzing.
+
+{context_summary}
+
+This is the list of entities that are of interest for the context.
+
+{context_entities}
+
+--- Goal ---
+
+Enhance the context you were given with the article content, no need to be brief. Summarize updated context but do not lose information.
+
+Then update the list of entities given as context. Keep all the entities that remain of interest for the subject, and add the most important entities of the new article.
+
+--- Data ---
+
+ARTICLE CONTENT:
+{page_content}
