@@ -1,0 +1,13 @@
+--- Context ---
+
+This is the context of the article you are analyzing.
+
+{context_summary}
+
+--- Goal ---
+
+Analyze the following article by {authors} with title: {title}.
+Then enhance the context you were given with the article content, no need to be brief. Summarize updated context but do not lose information.
+
+ARTICLE CONTENT:
+{page_content}
