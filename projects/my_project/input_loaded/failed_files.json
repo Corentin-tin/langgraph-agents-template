@@ -1,0 +1,18 @@
+{
+  "Document - UnicodeDecodeError": [
+    [
+      "projects/my_project/input_raw/samples/.DS_Store",
+      "'utf-8' codec can't decode byte 0xff in position 1082: invalid start byte"
+    ]
+  ],
+  "Document - ConversionError": [
+    [
+      "projects/my_project/input_raw/samples/sample2.pdf",
+      "Input document sample2.pdf is not valid."
+    ],
+    [
+      "projects/my_project/input_raw/samples/sample1.txt",
+      "File format not allowed: sample1.txt"
+    ]
+  ]
+}
