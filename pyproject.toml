@@ -4,28 +4,92 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "stromy"
-version = "0.1.0"
-description = "A Python library for initializing folder trees, prompts and response format files template."
+version = "0.2.0"
+description = "A comprehensive library for LangGraph-based AI project initialization, document processing, and workflow management."
 authors = [
     { name = "Corentin Merle", email = "corentin.merle@hotmail.com" }
 ]
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.8"
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+keywords = ["ai", "langgraph", "project-management", "document-processing", "cli"]
 dependencies = [
-    "langgraph-cli[inmem]",
-    "pydantic",
-    "langchain_community"
+    "pydantic>=2.0.0",
+    "langchain-core>=0.1.0",
+    "pathlib;python_version<'3.4'",
 ]
 
 [project.optional-dependencies]
-test = []
+# Document processing with advanced features
+document-processing = [
+    "u_loader",
+    "langchain_community",
+    "pypdf"
+]
+
+# Configuration file support
+config = [
+    "pyyaml>=6.0"
+]
+
+# LangGraph integration
+langgraph = [
+    "langgraph-cli[inmem]",
+    "langchain_community"
+]
+
+# Development dependencies
+dev = [
+    "pytest>=7.0.0",
+    "pytest-cov",
+    "black",
+    "flake8",
+    "mypy",
+    "pre-commit"
+]
+
+# Testing dependencies
+test = [
+    "pytest>=7.0.0",
+    "pytest-cov",
+    "pytest-mock"
+]
+
+# Full installation with all optional dependencies
+full = [
+    "stromy[document-processing,config,langgraph]"
+]
 
 [project.scripts]
-stromy-init = "stromy.cli.cli:init_folder_tree"
-stromy-preload = "stromy.cli.cli:preload_documents"
+stromy = "stromy.cli.cli:main"
+
+[project.entry-points."console_scripts"]
+stromy = "stromy.cli.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["stromy*"]
+exclude = ["tests*", "docs*", "workspaces*", "agents*"]
 
 [tool.setuptools]
 include-package-data = true
+
+[tool.setuptools.package-data]
+stromy = [
+    "init/templates/**/*",
+    "init/templates/**/*.txt",
+    "init/templates/**/*.py",
+    "init/templates/**/*.yaml",
+    "init/templates/**/*.yml"
+]
