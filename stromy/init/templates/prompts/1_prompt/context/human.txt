@@ -1,20 +1,42 @@
---- Context ---
+# Context Enhancement Task
 
-This is the context of the article you are analyzing.
+## Current Knowledge Base
 
+### Existing Context
 {context_summary}
 
-This is the list of entities that are of interest for the context.
-
+### Current Entities of Interest
 {context_entities}
 
---- Goal ---
+## New Content to Integrate
 
-Enhance the context you were given with the article content, no need to be brief. Summarize updated context but do not lose information.
+### Content Source
+**Industry Focus:** {industry_of_interest}
+**Content Type:** Article/Document Analysis
 
-Then update the list of entities given as context. Keep all the entities that remain of interest for the subject, and add the most important entities of the new article.
-
---- Data ---
-
-ARTICLE CONTENT:
+### Content to Process
+```
 {page_content}
+```
+
+## Your Mission
+
+### Context Enhancement
+1. Analyze the new content thoroughly
+2. Identify how it relates to existing context
+3. Enhance the context summary with new insights
+4. Maintain all relevant existing information
+5. Create a comprehensive, updated context narrative
+
+### Entity Management
+1. Review current entities for continued relevance
+2. Identify new entities from the content
+3. Prioritize entities based on importance to {industry_of_interest}
+4. Update the entity list with additions and refinements
+
+## Expected Output
+- Updated context summary (comprehensive, preserving existing knowledge)
+- Refined entity list (relevant, important entities for ongoing analysis)
+- Clear integration of new information with existing knowledge
+
+Proceed with the context enhancement and entity update.
