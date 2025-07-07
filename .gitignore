@@ -1,3 +1,6 @@
+# .github folder
+.github/
+
 # Source Data folders
 knowledge_base/
 stromy/agents_template/
