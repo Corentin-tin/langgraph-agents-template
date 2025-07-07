@@ -2,76 +2,34 @@
 
 The Stromy Command Line Interface provides a comprehensive set of tools for creating, managing, and working with LangGraph-based AI projects. The CLI offers a modern subcommand structure with advanced features like configuration management and dry-run modes.
 
-## Table of Contents
-
-- [Installation](#installation)
-- [Overview](#overview)
-- [Global Options](#global-options)
-- [Commands](#commands)
-  - [`stromy init` - Project Creation](#stromy-init---project-creation)
-    - [Usage](#usage)
-    - [Arguments](#arguments)
-    - [Examples](#examples)
-    - [Project Structure Created](#project-structure-created)
-  - [`stromy process-docs` - Document Processing](#stromy-process-docs---document-processing)
-    - [Usage](#usage-1)
-    - [Arguments](#arguments-1)
-    - [Examples](#examples-1)
-    - [Processing Options Explained](#processing-options-explained)
-  - [`stromy config` - Configuration Management](#stromy-config---configuration-management)
-    - [Subcommands](#subcommands)
-    - [`stromy config create` - Create Configuration](#stromy-config-create---create-configuration)
-    - [`stromy config validate` - Validate Configuration](#stromy-config-validate---validate-configuration)
-    - [`stromy config show` - Show Configuration Details](#stromy-config-show---show-configuration-details)
-- [Configuration Files](#configuration-files)
-  - [Example Configuration](#example-configuration)
-  - [Using Configuration Files](#using-configuration-files)
-- [Workflow Examples](#workflow-examples)
-  - [Complete Project Setup](#complete-project-setup)
-  - [Configuration-Driven Workflow](#configuration-driven-workflow)
-  - [Development Workflow](#development-workflow)
-- [Advanced Features](#advanced-features)
-  - [Dry Run Mode](#dry-run-mode)
-  - [Validation](#validation)
-  - [Verbose Output](#verbose-output)
-  - [Quiet Mode](#quiet-mode)
-- [Integration with Scripts](#integration-with-scripts)
-- [Dependencies](#dependencies)
-  - [Required Dependencies](#required-dependencies)
-  - [Optional Dependencies](#optional-dependencies)
-  - [Installing Optional Dependencies](#installing-optional-dependencies)
-- [Troubleshooting](#troubleshooting)
-  - [Common Issues](#common-issues)
-    - [Missing Dependencies](#missing-dependencies)
-    - [Permission Errors](#permission-errors)
-    - [Configuration Errors](#configuration-errors)
-  - [Debug Mode](#debug-mode)
-  - [Validation](#validation-1)
-- [Migration from Old CLI](#migration-from-old-cli)
-  - [Old Commands → New Commands](#old-commands--new-commands)
-  - [New Features Available](#new-features-available)
-- [Getting Help](#getting-help)
-  - [Built-in Help](#built-in-help)
-  - [Examples](#examples-2)
-- [Best Practices](#best-practices)
-  - [Project Organization](#project-organization)
-  - [Document Processing](#document-processing)
-  - [Configuration Management](#configuration-management)
-  - [CLI Usage](#cli-usage)
-
-## Installation
-
-```bash
-pip install stromy
-```
-
-## Overview
-
 The Stromy CLI is organized around three main subcommands:
 
 - **`stromy init`** - Create project structures
 - **`stromy process-docs`** - Process and load documents  
 - **`stromy config`** - Manage configurations
+
+## Installation
+
+```bash
+pip install stromy # pip install git+https://github.com/Corentin-tin/Stromy.git
+```
+
+## Overview
+
+- [Global Options](#global-options)
+- [Commands](#commands)
+  - [`stromy init` - Project Creation](#stromy-init---project-creation)
+  - [`stromy process-docs` - Document Processing](#stromy-process-docs---document-processing)
+  - [`stromy config` - Configuration Management](#stromy-config---configuration-management)
+- [Configuration Files](#configuration-files)
+- [Workflow Examples](#workflow-examples)
+- [Advanced Features](#advanced-features)
+- [Integration with Scripts](#integration-with-scripts)
+- [Dependencies](#dependencies)
+- [Troubleshooting](#troubleshooting)
+- [Migration from Old CLI](#migration-from-old-cli)
+- [Getting Help](#getting-help)
+- [Best Practices](#best-practices)
 
 ## Global Options
 
