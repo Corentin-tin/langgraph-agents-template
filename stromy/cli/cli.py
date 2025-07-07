@@ -78,9 +78,9 @@ def cmd_process_docs(args) -> int:
                 output_folder=args.output or config.to_dict().get('output_folder', './input_loaded'),
                 do_ocr=args.ocr,
                 recursive=args.recursive,
-                do_splits=args.splits,
-                do_chunks=args.chunks,
-                do_documents=args.documents
+                do_splits=False,
+                do_chunks=False,
+                do_documents=False
             )
         else:
             doc_config = DocumentProcessorConfig(
@@ -88,9 +88,9 @@ def cmd_process_docs(args) -> int:
                 output_folder=args.output,
                 do_ocr=args.ocr,
                 recursive=args.recursive,
-                do_splits=args.splits,
-                do_chunks=args.chunks,
-                do_documents=args.documents
+                do_splits=False,
+                do_chunks=False,
+                do_documents=False
             )
         
         # Validate configuration
@@ -103,9 +103,9 @@ def cmd_process_docs(args) -> int:
                 doc_config.output_folder,
                 do_ocr=doc_config.do_ocr,
                 recursive=doc_config.recursive,
-                do_splits=doc_config.do_splits,
-                do_chunks=doc_config.do_chunks,
-                do_documents=doc_config.do_documents
+                do_splits=False,
+                do_chunks=False,
+                do_documents=False
             )
             logger.info(f"✓ Documents processed successfully")
         else:
@@ -197,9 +197,6 @@ def create_parser() -> argparse.ArgumentParser:
     docs_parser.add_argument('--config', help='Load configuration from YAML file')
     docs_parser.add_argument('--ocr', action='store_true', help='Enable OCR processing')
     docs_parser.add_argument('--recursive', action='store_true', help='Process subdirectories')
-    docs_parser.add_argument('--splits', action='store_true', help='Split large documents')
-    docs_parser.add_argument('--chunks', action='store_true', help='Create document chunks')
-    docs_parser.add_argument('--documents', action='store_true', help='Create document objects')
     docs_parser.add_argument('--dry-run', action='store_true', help='Show what would be processed')
     
     

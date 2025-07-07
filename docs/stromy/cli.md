@@ -116,9 +116,6 @@ stromy process-docs --input INPUT_FOLDER --output OUTPUT_FOLDER [OPTIONS]
 | `--config` | Load configuration from YAML file | No | N/A |
 | `--ocr` | Enable OCR for scanned documents | No | False |
 | `--recursive` | Process subdirectories recursively | No | False |
-| `--splits` | Split large documents into sections | No | False |
-| `--chunks` | Create manageable document chunks | No | False |
-| `--documents` | Create structured document objects | No | False |
 | `--dry-run` | Show what would be processed | No | False |
 
 *Required unless loading from config file
@@ -141,10 +138,6 @@ stromy process-docs \
 
 - **`--ocr`**: Extracts text from scanned PDFs and images
 - **`--recursive`**: Processes all subdirectories, maintaining structure
-- **`--splits`**: Divides large documents into logical sections
-- **`--chunks`**: Creates smaller chunks optimized for AI processing
-- **`--documents`**: Generates structured LangChain Document objects
-
 
 ### `stromy config` - Configuration Management
 
