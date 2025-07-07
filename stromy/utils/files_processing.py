@@ -3,6 +3,8 @@ import logging
 from typing import List, Optional
 import urllib.parse
 
+from langchain_core.documents import Document
+
 # Initialize logger
 logger = logging.getLogger(__name__)
 
@@ -125,3 +127,54 @@ def extract_keys_from_prompt_template(system_prompt_path: str, human_prompt_path
     else:
         logger.warning(f"Human prompt file not found: {human_prompt_path}")
     return syst_keys, human_keys
+
+def load_document(
+        content_path: str,
+        metadata_path: Optional[str] = None
+    ) -> Document:
+    """
+    Load document content and metadata into a Document object.
+
+    Args:
+        content_path (str): Path to the content file.
+        metadata_path (Optional[str]): Path to the metadata file. If not provided,
+                                    it will be derived from content_path.
+
+    Returns:
+        Document: A Document object containing the content and metadata.
+    """
+    try:
+        # Read content
+        with open(content_path, 'r', encoding='utf-8') as file:
+            content = file.read()
+        
+        # If metadata_path not provided, derive it from content_path
+        if metadata_path is None:
+            if content_path.endswith('.md'):
+                # Replace 'md' with 'json' in the path
+                metadata_path = content_path.replace('/md/', '/json/').replace('.md', '.json')
+            else:
+                # For other file types
+                base_path, _ = os.path.splitext(content_path)
+                metadata_path = f"{base_path}.json"
+        
+        metadata = {}
+        # Load metadata if exists
+        if os.path.exists(metadata_path):
+            try:
+                import json
+                with open(metadata_path, 'r', encoding='utf-8') as meta_file:
+                    metadata = json.load(meta_file)
+                logger.debug(f"Loaded metadata from {metadata_path}")
+            except Exception as e:
+                logger.warning(f"Failed to load metadata from {metadata_path}: {str(e)}")
+        else:
+            logger.debug(f"No metadata found at {metadata_path}")
+        
+        # Create document with content and metadata
+        return Document(page_content=content, metadata=metadata)
+    
+    except Exception as e:
+        logger.error(f"Error loading document from {content_path}: {str(e)}")
+        # Return empty document in case of error
+        return Document(page_content="", metadata={})
