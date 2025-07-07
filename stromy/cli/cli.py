@@ -12,13 +12,6 @@ from ..init import (
     load_config_from_file,
     save_config_to_file
 )
-from ..utils import (
-    list_files_by_extension,
-    get_file_type,
-    get_template_paths,
-    extract_template_variables,
-    load_document_with_metadata
-)
 
 # Configure logging
 logging.basicConfig(
@@ -132,46 +125,6 @@ def cmd_process_docs(args) -> int:
         return 1
 
 
-def cmd_utils(args) -> int:
-    """Handle the utils subcommand."""
-    try:
-        if args.util_command == 'list-files':
-            files = list_files_by_extension(
-                args.folder,
-                args.extensions.split(',') if args.extensions else None,
-                args.recursive
-            )
-            for file_path in files:
-                print(file_path)
-                
-        elif args.util_command == 'file-type':
-            file_type = get_file_type(args.file_path)
-            print(f"{args.file_path}: {file_type}")
-            
-        elif args.util_command == 'template-paths':
-            system_path, human_path = get_template_paths(args.prompt_folder, args.subfolder)
-            print(f"System: {system_path}")
-            print(f"Human: {human_path}")
-            
-        elif args.util_command == 'extract-variables':
-            system_path, human_path = get_template_paths(args.prompt_folder, args.subfolder)
-            sys_vars, human_vars = extract_template_variables(system_path, human_path)
-            print(f"System variables: {sys_vars}")
-            print(f"Human variables: {human_vars}")
-            
-        elif args.util_command == 'load-document':
-            doc = load_document_with_metadata(args.content_path, args.metadata_path)
-            print(f"Content length: {len(doc.page_content)}")
-            print(f"Metadata fields: {list(doc.metadata.keys())}")
-            
-        return 0
-        
-    except Exception as e:
-        logger.error(f"Utility command failed: {e}")
-        if args.verbose:
-            import traceback
-            traceback.print_exc()
-        return 1
 
 
 def cmd_config(args) -> int:
@@ -218,7 +171,6 @@ def create_parser() -> argparse.ArgumentParser:
         epilog="""Examples:
   stromy init --name my_project --number-of-prompts 3
   stromy process-docs --input ./docs --output ./processed --recursive
-  stromy utils list-files --folder ./data --extensions txt,md
   stromy config create --name my_project --output config.yaml"""
     )
     
@@ -250,34 +202,6 @@ def create_parser() -> argparse.ArgumentParser:
     docs_parser.add_argument('--documents', action='store_true', help='Create document objects')
     docs_parser.add_argument('--dry-run', action='store_true', help='Show what would be processed')
     
-    # Utils subcommand
-    utils_parser = subparsers.add_parser('utils', help='Utility functions')
-    utils_subparsers = utils_parser.add_subparsers(dest='util_command', help='Utility commands')
-    
-    # Utils: list-files
-    list_parser = utils_subparsers.add_parser('list-files', help='List files by extension')
-    list_parser.add_argument('--folder', required=True, help='Folder to search')
-    list_parser.add_argument('--extensions', help='Comma-separated file extensions')
-    list_parser.add_argument('--recursive', action='store_true', help='Search recursively')
-    
-    # Utils: file-type
-    type_parser = utils_subparsers.add_parser('file-type', help='Get file type')
-    type_parser.add_argument('file_path', help='Path to file')
-    
-    # Utils: template-paths
-    template_parser = utils_subparsers.add_parser('template-paths', help='Get template paths')
-    template_parser.add_argument('--prompt-folder', required=True, help='Prompt folder')
-    template_parser.add_argument('--subfolder', default='content', help='Template subfolder')
-    
-    # Utils: extract-variables
-    vars_parser = utils_subparsers.add_parser('extract-variables', help='Extract template variables')
-    vars_parser.add_argument('--prompt-folder', required=True, help='Prompt folder')
-    vars_parser.add_argument('--subfolder', default='content', help='Template subfolder')
-    
-    # Utils: load-document
-    doc_parser = utils_subparsers.add_parser('load-document', help='Load document with metadata')
-    doc_parser.add_argument('--content-path', required=True, help='Content file path')
-    doc_parser.add_argument('--metadata-path', help='Metadata file path')
     
     # Config subcommand
     config_parser = subparsers.add_parser('config', help='Configuration management')
@@ -317,8 +241,6 @@ def main() -> int:
         return cmd_init(args)
     elif args.command == 'process-docs':
         return cmd_process_docs(args)
-    elif args.command == 'utils':
-        return cmd_utils(args)
     elif args.command == 'config':
         return cmd_config(args)
     else:

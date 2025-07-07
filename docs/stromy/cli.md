@@ -1,6 +1,63 @@
 # Stromy CLI
 
-The Stromy Command Line Interface provides a comprehensive set of tools for creating, managing, and working with LangGraph-based AI projects. The CLI offers a modern subcommand structure with advanced features like configuration management, dry-run modes, and integrated utilities.
+The Stromy Command Line Interface provides a comprehensive set of tools for creating, managing, and working with LangGraph-based AI projects. The CLI offers a modern subcommand structure with advanced features like configuration management and dry-run modes.
+
+## Table of Contents
+
+- [Installation](#installation)
+- [Overview](#overview)
+- [Global Options](#global-options)
+- [Commands](#commands)
+  - [`stromy init` - Project Creation](#stromy-init---project-creation)
+    - [Usage](#usage)
+    - [Arguments](#arguments)
+    - [Examples](#examples)
+    - [Project Structure Created](#project-structure-created)
+  - [`stromy process-docs` - Document Processing](#stromy-process-docs---document-processing)
+    - [Usage](#usage-1)
+    - [Arguments](#arguments-1)
+    - [Examples](#examples-1)
+    - [Processing Options Explained](#processing-options-explained)
+  - [`stromy config` - Configuration Management](#stromy-config---configuration-management)
+    - [Subcommands](#subcommands)
+    - [`stromy config create` - Create Configuration](#stromy-config-create---create-configuration)
+    - [`stromy config validate` - Validate Configuration](#stromy-config-validate---validate-configuration)
+    - [`stromy config show` - Show Configuration Details](#stromy-config-show---show-configuration-details)
+- [Configuration Files](#configuration-files)
+  - [Example Configuration](#example-configuration)
+  - [Using Configuration Files](#using-configuration-files)
+- [Workflow Examples](#workflow-examples)
+  - [Complete Project Setup](#complete-project-setup)
+  - [Configuration-Driven Workflow](#configuration-driven-workflow)
+  - [Development Workflow](#development-workflow)
+- [Advanced Features](#advanced-features)
+  - [Dry Run Mode](#dry-run-mode)
+  - [Validation](#validation)
+  - [Verbose Output](#verbose-output)
+  - [Quiet Mode](#quiet-mode)
+- [Integration with Scripts](#integration-with-scripts)
+- [Dependencies](#dependencies)
+  - [Required Dependencies](#required-dependencies)
+  - [Optional Dependencies](#optional-dependencies)
+  - [Installing Optional Dependencies](#installing-optional-dependencies)
+- [Troubleshooting](#troubleshooting)
+  - [Common Issues](#common-issues)
+    - [Missing Dependencies](#missing-dependencies)
+    - [Permission Errors](#permission-errors)
+    - [Configuration Errors](#configuration-errors)
+  - [Debug Mode](#debug-mode)
+  - [Validation](#validation-1)
+- [Migration from Old CLI](#migration-from-old-cli)
+  - [Old Commands → New Commands](#old-commands--new-commands)
+  - [New Features Available](#new-features-available)
+- [Getting Help](#getting-help)
+  - [Built-in Help](#built-in-help)
+  - [Examples](#examples-2)
+- [Best Practices](#best-practices)
+  - [Project Organization](#project-organization)
+  - [Document Processing](#document-processing)
+  - [Configuration Management](#configuration-management)
+  - [CLI Usage](#cli-usage)
 
 ## Installation
 
@@ -10,11 +67,10 @@ pip install stromy
 
 ## Overview
 
-The Stromy CLI is organized around four main subcommands:
+The Stromy CLI is organized around three main subcommands:
 
 - **`stromy init`** - Create project structures
 - **`stromy process-docs`** - Process and load documents  
-- **`stromy utils`** - Access utility functions
 - **`stromy config`** - Manage configurations
 
 ## Global Options
@@ -162,92 +218,6 @@ stromy process-docs \
 - **`--chunks`**: Creates smaller chunks optimized for AI processing
 - **`--documents`**: Generates structured LangChain Document objects
 
-### `stromy utils` - Utility Functions
-
-Provides access to Stromy's utility functions through the command line.
-
-#### Subcommands
-
-#### `stromy utils list-files` - List Files by Extension
-
-```bash
-stromy utils list-files --folder FOLDER [OPTIONS]
-```
-
-**Arguments:**
-- `--folder`: Directory to search (required)
-- `--extensions`: Comma-separated file extensions (e.g., `txt,md,pdf`)
-- `--recursive`: Search subdirectories recursively
-
-**Examples:**
-```bash
-# List all files
-stromy utils list-files --folder ./documents
-
-# List specific file types
-stromy utils list-files --folder ./data --extensions txt,md,pdf
-
-# Recursive search
-stromy utils list-files --folder ./project --extensions py,yaml --recursive
-```
-
-#### `stromy utils file-type` - Determine File Type
-
-```bash
-stromy utils file-type FILE_PATH
-```
-
-**Examples:**
-```bash
-stromy utils file-type document.pdf        # Output: pdf
-stromy utils file-type https://example.com # Output: url
-stromy utils file-type unknown_file        # Output: unknown
-```
-
-#### `stromy utils template-paths` - Get Template Paths
-
-```bash
-stromy utils template-paths --prompt-folder FOLDER [OPTIONS]
-```
-
-**Arguments:**
-- `--prompt-folder`: Prompt directory (required)
-- `--subfolder`: Template subfolder (default: content)
-
-**Examples:**
-```bash
-stromy utils template-paths --prompt-folder ./prompts/a_prompt
-stromy utils template-paths --prompt-folder ./prompts/analysis --subfolder context
-```
-
-#### `stromy utils extract-variables` - Extract Template Variables
-
-```bash
-stromy utils extract-variables --prompt-folder FOLDER [OPTIONS]
-```
-
-**Examples:**
-```bash
-stromy utils extract-variables --prompt-folder ./prompts/a_prompt
-# Output: System variables: ['industry_of_interest', 'context']
-#         Human variables: ['title', 'authors', 'page_content']
-```
-
-#### `stromy utils load-document` - Load Document with Metadata
-
-```bash
-stromy utils load-document --content-path PATH [OPTIONS]
-```
-
-**Arguments:**
-- `--content-path`: Path to content file (required)
-- `--metadata-path`: Path to metadata file (optional)
-
-**Examples:**
-```bash
-stromy utils load-document --content-path article.md
-stromy utils load-document --content-path doc.txt --metadata-path meta.json
-```
 
 ### `stromy config` - Configuration Management
 
@@ -355,14 +325,8 @@ stromy process-docs \
   --recursive \
   --documents
 
-# 3. Verify template variables
-stromy utils extract-variables --prompt-folder ./financial_analysis/prompts/a_prompt
-
-# 4. List processed files
-stromy utils list-files \
-  --folder ./financial_analysis/input_loaded \
-  --extensions txt,md \
-  --recursive
+# 3. Verify project structure
+ls -la ./financial_analysis/
 ```
 
 ### Configuration-Driven Workflow
@@ -571,7 +535,6 @@ stromy process-docs --input ./docs --output ./processed --ocr --recursive
 stromy --help                    # Main help
 stromy init --help              # Init command help  
 stromy process-docs --help      # Document processing help
-stromy utils --help             # Utils help
 stromy config --help            # Config help
 ```
 
