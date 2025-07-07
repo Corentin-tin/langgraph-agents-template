@@ -1,13 +1,30 @@
---- Context ---
+# Analysis Task
 
-This is the context of the article you are analyzing.
-
+## Current Context
 {context_summary}
 
---- Goal ---
+## Content to Analyze
+**Title:** {title}
+**Authors:** {authors}
+**Industry Focus:** {industry_of_interest}
 
-Analyze the following article by {authors} with title: {title}.
-Then enhance the context you were given with the article content, no need to be brief. Summarize updated context but do not lose information.
+## Your Task
+1. Analyze the content below thoroughly
+2. Extract key information relevant to {industry_of_interest}
+3. Enhance the existing context with new insights
+4. Maintain all important information while providing comprehensive analysis
+5. Structure your response according to the defined schema
 
-ARTICLE CONTENT:
+## Source Content
+```
 {page_content}
+```
+
+## Analysis Instructions
+- Identify specific topics and subtopics
+- Note any hard data, statistics, or empirical evidence
+- Assess relevance to {industry_of_interest}
+- Update context with new entities and relationships
+- Provide detailed but structured analysis
+
+Proceed with your analysis following the schema requirements.
