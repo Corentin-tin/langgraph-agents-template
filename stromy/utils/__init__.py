@@ -1,1 +1,49 @@
-# This file makes 'stromy' a Python package.
+# This file makes 'stromy.utils' a Python package.
+
+# Import all utilities for easy access
+from .file_operations import (
+    list_files_by_extension,
+    get_file_type,
+)
+
+from .template_processing import (
+    get_template_paths,
+    extract_template_variables,
+    validate_template_variables,
+)
+
+from .document_loading import (
+    load_document_with_metadata,
+    load_multiple_documents,
+    validate_document_structure,
+    configure_metadata_patterns,
+)
+
+# Backward compatibility imports (deprecated - use specific imports above)
+from .file_operations import list_files_by_extension as list_files
+from .template_processing import get_template_paths as get_prompt_paths
+from .template_processing import extract_template_variables as extract_keys_from_prompt_template
+from .document_loading import load_document_with_metadata as load_document
+
+__all__ = [
+    # File operations
+    'list_files_by_extension',
+    'get_file_type',
+    
+    # Template processing
+    'get_template_paths',
+    'extract_template_variables',
+    'validate_template_variables',
+    
+    # Document loading
+    'load_document_with_metadata',
+    'load_multiple_documents',
+    'validate_document_structure',
+    'configure_metadata_patterns',
+    
+    # Backward compatibility (deprecated)
+    'list_files',
+    'get_prompt_paths',
+    'extract_keys_from_prompt_template',
+    'load_document',
+]
