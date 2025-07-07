@@ -67,26 +67,11 @@ stromy init --name PROJECT_NAME [OPTIONS]
 #### Examples
 
 ```bash
-# Create a basic project
-stromy init --name my_analysis_project
-
-# Create project with multiple prompts
-stromy init --name complex_analysis --number-of-prompts 3
-
-# Create project in specific location
-stromy init --name research_project --base-folder ./workspace
+# Create project with multiple prompts in specific location
+stromy init --name project_name --number-of-prompts 3 --base-folder workspace/projects
 
 # Create from configuration file
-stromy init --config project_config.yaml
-
-# Dry run to preview structure
-stromy init --name test_project --dry-run
-
-# Validate configuration without creating
-stromy init --config my_config.yaml --validate
-
-# Create and save configuration
-stromy init --name new_project --save-config backup.yaml
+stromy init --config project_name_config.yaml
 ```
 
 #### Project Structure Created
@@ -146,26 +131,10 @@ stromy process-docs --input ./raw_docs --output ./processed_docs
 
 # Advanced processing with all features
 stromy process-docs \
-  --input ./documents \
-  --output ./processed \
-  --ocr \
-  --recursive \
-  --splits \
-  --chunks \
-  --documents
-
-# Process using configuration
-stromy process-docs --config doc_processing.yaml
-
-# Dry run to see what would be processed
-stromy process-docs --input ./docs --output ./out --dry-run --recursive
-
-# Process documents within a project structure
-stromy process-docs \
   --input ./my_project/input_raw \
   --output ./my_project/input_loaded \
+  --ocr \
   --recursive \
-  --documents
 ```
 
 #### Processing Options Explained
