@@ -51,21 +51,10 @@ langgraph = [
 ]
 
 # Development dependencies
-dev = [
-    "pytest>=7.0.0",
-    "pytest-cov",
-    "black",
-    "flake8",
-    "mypy",
-    "pre-commit"
-]
+dev = []
 
 # Testing dependencies
-test = [
-    "pytest>=7.0.0",
-    "pytest-cov",
-    "pytest-mock"
-]
+test = []
 
 # Full installation with all optional dependencies
 full = [
