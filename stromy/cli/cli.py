@@ -23,10 +23,23 @@ logger = logging.getLogger(__name__)
 def cmd_init(args) -> int:
     """Handle the init subcommand."""
     try:
+        # Validate arguments
+        if not args.config and not args.name:
+            logger.error("Either --name or --config must be provided")
+            return 1
+        
         if args.config:
             # Load configuration from file
             config = load_config_from_file(args.config)
             logger.info(f"Loaded configuration from {args.config}")
+            
+            # Override config values with command line arguments if provided
+            if args.name:
+                config.project_name = args.name
+            if args.base_folder != '.':
+                config.base_folder = args.base_folder
+            if args.number_of_prompts != 1:
+                config.number_of_prompts = args.number_of_prompts
         else:
             # Create configuration from command line arguments
             config = ProjectConfig(
@@ -70,28 +83,16 @@ def cmd_init(args) -> int:
 def cmd_process_docs(args) -> int:
     """Handle the process-docs subcommand."""
     try:
-        if args.config:
-            # Load configuration from file
-            config = load_config_from_file(args.config)
-            doc_config = DocumentProcessorConfig(
-                input_folder=args.input or config.to_dict().get('input_folder', './input_raw'),
-                output_folder=args.output or config.to_dict().get('output_folder', './input_loaded'),
-                do_ocr=args.ocr,
-                recursive=args.recursive,
-                do_splits=False,
-                do_chunks=False,
-                do_documents=False
-            )
-        else:
-            doc_config = DocumentProcessorConfig(
-                input_folder=args.input,
-                output_folder=args.output,
-                do_ocr=args.ocr,
-                recursive=args.recursive,
-                do_splits=False,
-                do_chunks=False,
-                do_documents=False
-            )
+        # Create document processing configuration from command line arguments
+        doc_config = DocumentProcessorConfig(
+            input_folder=args.input,
+            output_folder=args.output,
+            do_ocr=args.ocr,
+            recursive=args.recursive,
+            do_splits=False,
+            do_chunks=False,
+            do_documents=False
+        )
         
         # Validate configuration
         doc_config.validate()
@@ -169,9 +170,19 @@ def create_parser() -> argparse.ArgumentParser:
         description='Stromy CLI - Tools for LangGraph-based AI projects',
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""Examples:
-  stromy init --name my_project --number-of-prompts 3
-  stromy process-docs --input ./docs --output ./processed --recursive
-  stromy config create --name my_project --output config.yaml"""
+stromy init --name project_name --number-of-prompts 3 --base-folder workspaces/projects
+
+stromy process-docs --input workspaces/projects/project_name/input_raw --output workspaces/projects/project_name/input_loaded --recursive
+
+### Configuration-Driven Workflow
+
+stromy config create --name project_name --base-folder workspaces/projects --number-of-prompts 4 --output workspaces/config/project_name.yaml
+
+stromy config validate workspaces/config/project_name.yaml
+
+stromy init --config workspaces/config/project_name.yaml
+
+stromy process-docs --input workspaces/projects/project_name/input_raw --output workspaces/projects/project_name/input_loaded --recursive"""
     )
     
     parser.add_argument('--verbose', '-v', action='store_true', help='Enable verbose output')
@@ -181,7 +192,7 @@ def create_parser() -> argparse.ArgumentParser:
     
     # Init subcommand
     init_parser = subparsers.add_parser('init', help='Create project structure')
-    init_parser.add_argument('--name', required=True, help='Project name')
+    init_parser.add_argument('--name', help='Project name (required unless using --config)')
     init_parser.add_argument('--base-folder', default='.', help='Base folder for project (default: .)')
     init_parser.add_argument('--number-of-prompts', type=int, default=1, help='Number of prompt folders')
     init_parser.add_argument('--config', help='Load configuration from YAML file')
@@ -192,9 +203,8 @@ def create_parser() -> argparse.ArgumentParser:
     
     # Process-docs subcommand
     docs_parser = subparsers.add_parser('process-docs', help='Process documents')
-    docs_parser.add_argument('--input', help='Input folder containing documents')
-    docs_parser.add_argument('--output', help='Output folder for processed documents')
-    docs_parser.add_argument('--config', help='Load configuration from YAML file')
+    docs_parser.add_argument('--input', required=True, help='Input folder containing documents')
+    docs_parser.add_argument('--output', required=True, help='Output folder for processed documents')
     docs_parser.add_argument('--ocr', action='store_true', help='Enable OCR processing')
     docs_parser.add_argument('--recursive', action='store_true', help='Process subdirectories')
     docs_parser.add_argument('--dry-run', action='store_true', help='Show what would be processed')
