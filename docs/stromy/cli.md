@@ -22,14 +22,7 @@ pip install stromy # pip install git+https://github.com/Corentin-tin/Stromy.git
   - [`stromy process-docs` - Document Processing](#stromy-process-docs---document-processing)
   - [`stromy config` - Configuration Management](#stromy-config---configuration-management)
 - [Configuration Files](#configuration-files)
-- [Workflow Examples](#workflow-examples)
-- [Advanced Features](#advanced-features)
-- [Integration with Scripts](#integration-with-scripts)
-- [Dependencies](#dependencies)
-- [Troubleshooting](#troubleshooting)
-- [Migration from Old CLI](#migration-from-old-cli)
-- [Getting Help](#getting-help)
-- [Best Practices](#best-practices)
+- [Workflow](#workflow)
 
 ## Global Options
 
@@ -180,15 +173,6 @@ stromy config validate project_config.yaml
 stromy config show CONFIG_FILE
 ```
 
-**Examples:**
-```bash
-stromy config show config.yaml
-# Output: Project: my_project
-#         Base folder: ./workspace
-#         Prompts: 3
-#         Directories: 8
-```
-
 ## Configuration Files
 
 Stromy supports YAML configuration files for complex setups and reproducible project creation.
@@ -223,8 +207,6 @@ log_level: "INFO"
 # Create project from configuration
 stromy init --config project_config.yaml
 
-# Process documents with configuration
-stromy process-docs --config processing_config.yaml
 
 # Validate configuration
 stromy config validate project_config.yaml
@@ -241,7 +223,7 @@ stromy init --name project_name --number-of-prompts 3 --base-folder workspaces/p
 
 # 2. Add raw documents to input_raw folder (manually or via script)
 
-# 3. Process documents with OCR and recursive processing
+# 3. Process documents recursive processing
 stromy process-docs \
   --input workspaces/projects/project_name/input_raw \
   --output workspaces/projects/project_name/input_loaded \
@@ -251,267 +233,25 @@ stromy process-docs \
 ls -la workspaces/projects/project_name
 ```
 
-
-
-
-
-```bash
-# 1. Create project structure
-stromy init --name financial_analysis --number-of-prompts 2
-
-# 2. Process documents
-stromy process-docs \
-  --input ./financial_analysis/input_raw \
-  --output ./financial_analysis/input_loaded \
-  --recursive \
-  --documents
-
-# 3. Verify project structure
-ls -la ./financial_analysis/
-```
-
 ### Configuration-Driven Workflow
 
 ```bash
 # 1. Create configuration
 stromy config create \
-  --name complex_analysis \
+  --name project_name \
+  --base-folder workspaces/projects \
   --number-of-prompts 4 \
-  --output analysis_config.yaml
+  --output workspaces/config/project_name.yaml
 
 # 2. Validate configuration
-stromy config validate analysis_config.yaml
+stromy config validate workspaces/config/project_name.yaml
 
 # 3. Create project from configuration
-stromy init --config analysis_config.yaml
+stromy init --config workspaces/config/project_name.yaml
 
-# 4. Save final configuration for future use
-stromy init --config analysis_config.yaml --save-config final_config.yaml
+# 4. Process documents
+stromy process-docs \
+  --input workspaces/projects/project_name/input_raw \
+  --output workspaces/projects/project_name/input_loaded \
+  --recursive
 ```
-
-### Development Workflow
-
-```bash
-# Test project creation without creating files
-stromy init --name test_project --dry-run --verbose
-
-# Validate configuration before use
-stromy config validate my_config.yaml
-
-# Process documents with dry run first
-stromy process-docs --input ./docs --output ./processed --dry-run
-
-# Full processing after validation
-stromy process-docs --input ./docs --output ./processed --recursive --documents
-```
-
-## Advanced Features
-
-### Dry Run Mode
-
-Use `--dry-run` to preview actions without making changes:
-
-```bash
-stromy init --name preview --dry-run
-stromy process-docs --input ./docs --output ./out --dry-run
-```
-
-### Validation
-
-Validate configurations and setups before execution:
-
-```bash
-stromy init --config config.yaml --validate
-stromy config validate config.yaml
-```
-
-### Verbose Output
-
-Get detailed information about operations:
-
-```bash
-stromy init --name debug_project --verbose
-stromy process-docs --input ./docs --output ./out --verbose
-```
-
-### Quiet Mode
-
-Suppress non-error output for scripting:
-
-```bash
-stromy init --name script_project --quiet
-stromy process-docs --input ./docs --output ./out --quiet
-```
-
-## Integration with Scripts
-
-The CLI is designed for script integration with proper exit codes:
-
-```bash
-#!/bin/bash
-
-# Create project and check success
-if stromy init --name auto_project --quiet; then
-    echo "Project created successfully"
-else
-    echo "Project creation failed"
-    exit 1
-fi
-
-# Process documents
-if stromy process-docs --input ./raw --output ./processed --quiet; then
-    echo "Documents processed"
-else
-    echo "Document processing failed"
-    exit 1
-fi
-```
-
-## Dependencies
-
-### Required Dependencies
-- Python 3.8+
-- pathlib (standard library)
-- argparse (standard library)
-- logging (standard library)
-
-### Optional Dependencies
-- `u_loader` - For advanced document processing
-- `pyyaml` - For configuration file support
-
-### Installing Optional Dependencies
-
-```bash
-# Install with all optional dependencies
-pip install stromy[full]  # if available
-
-# Install manually
-pip install pyyaml u_loader
-```
-
-## Troubleshooting
-
-### Common Issues
-
-#### Missing Dependencies
-
-**Error:** `ImportError: u_loader.DocumentProcessor not available`
-```bash
-# Solution: Install u_loader
-pip install u_loader
-```
-
-#### Permission Errors
-
-**Error:** `OSError: Cannot write to base folder`
-```bash
-# Check permissions
-ls -la /path/to/folder
-
-# Fix permissions
-chmod 755 /path/to/folder
-```
-
-#### Configuration Errors
-
-**Error:** `ValueError: Base folder does not exist`
-```bash
-# Create the base folder first
-mkdir -p /path/to/base/folder
-
-# Or use current directory
-stromy init --name project --base-folder .
-```
-
-### Debug Mode
-
-Enable verbose output for debugging:
-
-```bash
-stromy init --name debug --verbose
-stromy process-docs --input ./docs --output ./out --verbose
-```
-
-### Validation
-
-Always validate configurations before use:
-
-```bash
-stromy config validate config.yaml
-stromy init --config config.yaml --validate
-```
-
-## Migration from Old CLI
-
-If you were using the old separate commands:
-
-### Old Commands → New Commands
-
-```bash
-# Old
-stromy-init --name project --number_of_prompts 3
-# New  
-stromy init --name project --number-of-prompts 3
-
-# Old
-stromy-preload --input ./docs --output ./processed --ocr --recursive
-# New
-stromy process-docs --input ./docs --output ./processed --ocr --recursive
-```
-
-### New Features Available
-
-- Configuration file support
-- Dry-run modes
-- Comprehensive validation
-- Utility function access
-- Modern help system
-- Better error handling
-
-## Getting Help
-
-### Built-in Help
-
-```bash
-stromy --help                    # Main help
-stromy init --help              # Init command help  
-stromy process-docs --help      # Document processing help
-stromy config --help            # Config help
-```
-
-### Examples
-
-Each command includes examples in its help output:
-
-```bash
-stromy --help
-# Shows examples like:
-#   stromy init --name my_project --number-of-prompts 3
-#   stromy process-docs --input ./docs --output ./processed --recursive
-```
-
-## Best Practices
-
-### Project Organization
-- Use descriptive project names
-- Create projects in a dedicated workspace directory
-- Use configuration files for complex setups
-- Always validate before execution in production
-
-### Document Processing
-- Start with dry-run mode for large document sets
-- Use appropriate processing options for your document types
-- Monitor memory usage for large collections
-- Keep backups of original documents
-
-### Configuration Management
-- Version control your configuration files
-- Use environment-specific configurations
-- Validate configurations before use
-- Document your custom settings
-
-### CLI Usage
-- Use `--verbose` for debugging issues
-- Use `--quiet` for scripting
-- Use `--dry-run` to preview changes
-- Check exit codes in scripts
