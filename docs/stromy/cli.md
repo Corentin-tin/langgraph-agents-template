@@ -68,7 +68,7 @@ stromy init --name PROJECT_NAME [OPTIONS]
 
 ```bash
 # Create project with multiple prompts in specific location
-stromy init --name project_name --number-of-prompts 3 --base-folder workspace/projects
+stromy init --name project_name --number-of-prompts 3 --base-folder workspaces/projects
 
 # Create from configuration file
 stromy init --config project_name_config.yaml
@@ -124,12 +124,12 @@ stromy process-docs --input INPUT_FOLDER --output OUTPUT_FOLDER [OPTIONS]
 
 ```bash
 # Basic document processing
-stromy process-docs --input ./raw_docs --output ./processed_docs
+stromy process-docs --input workspaces/projects/project_name/input_raw --output workspaces/projects/project_name/input_loaded
 
 # Advanced processing with all features
 stromy process-docs \
-  --input ./my_project/input_raw \
-  --output ./my_project/input_loaded \
+  --input workspaces/projects/project_name/input_raw \
+  --output workspaces/projects/project_name/input_loaded \
   --ocr \
   --recursive \
 ```
@@ -230,9 +230,30 @@ stromy process-docs --config processing_config.yaml
 stromy config validate project_config.yaml
 ```
 
-## Workflow Examples
+## Workflow
 
 ### Complete Project Setup
+
+```bash
+
+# 1. Create project with multiple prompts in specific location
+stromy init --name project_name --number-of-prompts 3 --base-folder workspaces/projects
+
+# 2. Add raw documents to input_raw folder (manually or via script)
+
+# 3. Process documents with OCR and recursive processing
+stromy process-docs \
+  --input workspaces/projects/project_name/input_raw \
+  --output workspaces/projects/project_name/input_loaded \
+  --recursive
+
+# 4. Verify project structure
+ls -la workspaces/projects/project_name
+```
+
+
+
+
 
 ```bash
 # 1. Create project structure
