@@ -1,5 +1,6 @@
 # .github folder
 .github/
+.gitattributes
 
 # Source Data folders
 knowledge_base/
