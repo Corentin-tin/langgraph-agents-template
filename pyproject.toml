@@ -82,7 +82,7 @@ stromy = "stromy.cli.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["stromy*"]
-exclude = ["tests*", "docs*", "workspaces*", "agents*"]
+exclude = ["tests*", "docs*", "workspaces*"]
 
 [tool.setuptools]
 include-package-data = true
