@@ -44,10 +44,7 @@ stromy config --help
 
 ### LangGraph Agent Development
 ```bash
-# Navigate to agent directory
-cd agents/text_miner/
-
-# Run LangGraph development server
+# Run LangGraph development server (from project root)
 langgraph up
 
 # Build agent
@@ -55,6 +52,10 @@ langgraph build
 
 # Test agent configuration
 langgraph test
+
+# Development commands for specific agents
+cd stromy/agents/text_miner/
+python cf_miner.py  # Run agent directly
 ```
 
 ## Architecture Details
@@ -77,9 +78,11 @@ The CLI uses argparse with subcommands:
 - Supports OCR and recursive processing via `preload_docs()`
 
 ### Agent Integration
-- Agents are LangGraph workflows in `agents/` directory
-- `langgraph.json` configures graph definitions and dependencies
-- State management through typed dataclasses
+- Agents are LangGraph workflows in `stromy/agents/` directory
+- Root `langgraph.json` configures graph definitions and dependencies
+- State management through typed dataclasses in `utils/state.py`
+- Agent nodes defined in `utils/nodes.py`
+- Tools implemented in `utils/tools.py`
 - Configuration via TypedDict schemas
 
 ## Development Patterns
@@ -127,9 +130,12 @@ project_name/
 
 **Agent Structure:**
 ```
-agents/agent_name/
-├── langgraph.json         # LangGraph configuration
+stromy/agents/agent_name/
 ├── agent_module.py        # Main agent implementation
 ├── utils/                 # Agent utilities
-└── pyproject.toml         # Agent dependencies
+│   ├── __init__.py
+│   ├── nodes.py           # Agent nodes
+│   ├── state.py           # State management
+│   └── tools.py           # Agent tools
+└── __init__.py
 ```
