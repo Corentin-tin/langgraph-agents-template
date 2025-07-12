@@ -71,7 +71,8 @@ def create_project_structure(
         subfolders.append(str(Path('prompts') / f'{prompt_letter}_prompt'))
 
     files_to_create = [
-        ('settings.yaml', TEMPLATES_DIR / 'settings.yaml')
+        ('settings.yaml', TEMPLATES_DIR / 'settings.yaml'),
+        ('prompts_variables.json', TEMPLATES_DIR / 'prompts_variables.json')
     ]
 
     for i in range(number_of_prompts):

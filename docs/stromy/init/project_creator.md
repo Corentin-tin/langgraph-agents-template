@@ -43,6 +43,7 @@ project_name/
          system.txt     # System prompt template
          human.txt      # Human prompt template
          response_format.py # Pydantic schemas for responses
+   prompts_variables.json  # Global prompt variables and context
    settings.yaml          # Project configuration
 ```
 
@@ -105,6 +106,9 @@ Contains the human-facing prompt template with variable placeholders like `{indu
 
 ### Response Format Files (`response_format.py`)
 Pydantic model definitions for structured AI responses.
+
+### Prompt Variables (`prompts_variables.json`)
+Global variables and context shared across all prompts, containing industry-specific information and project context.
 
 ### Settings (`settings.yaml`)
 Project configuration including processing settings, template variables, and advanced options.

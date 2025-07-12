@@ -1,5 +1,6 @@
 import logging
 import importlib.util
+import json
 from pathlib import Path
 from typing import List, Optional, Any, Dict
 from pydantic import BaseModel
@@ -13,6 +14,7 @@ class Prompt(BaseModel):
     prompt_template: ChatPromptTemplate
     keys: List[str]
     response_format: Any  # BaseModel class, not instance
+    prompt_variables: Dict[str, Any] = {}  # Variables from prompts_variables.json
 
     class Config:
         arbitrary_types_allowed = True
@@ -58,12 +60,43 @@ def _load_response_format_from_file(response_format_path: Path) -> Optional[Base
         return None
 
 
-def _create_prompt_from_folder(prompt_folder_path: Path) -> Optional[Prompt]:
+def _load_prompt_variables_from_folder(prompts_base_folder: Path) -> Dict[str, Any]:
+    """
+    Load prompt variables from prompts_variables.json in the parent folder of prompts.
+    
+    Args:
+        prompts_base_folder: Path to the folder containing prompt subdirectories
+        
+    Returns:
+        Dictionary of prompt variables or empty dict if file not found
+    """
+    # Look for prompts_variables.json in the parent folder of the prompts folder
+    variables_file = prompts_base_folder.parent / "prompts_variables.json"
+    
+    if not variables_file.exists():
+        logger.info(f"No prompts_variables.json found at {variables_file}")
+        return {}
+    
+    try:
+        with open(variables_file, 'r', encoding='utf-8') as f:
+            variables = json.load(f)
+        logger.info(f"Loaded {len(variables)} prompt variables from {variables_file}")
+        return variables
+    except json.JSONDecodeError as e:
+        logger.error(f"Invalid JSON in {variables_file}: {str(e)}")
+        return {}
+    except Exception as e:
+        logger.error(f"Error loading prompt variables from {variables_file}: {str(e)}")
+        return {}
+
+
+def _create_prompt_from_folder(prompt_folder_path: Path, prompt_variables: Dict[str, Any] = None) -> Optional[Prompt]:
     """
     Create a Prompt object from a single prompt folder.
     
     Args:
         prompt_folder_path: Path to folder containing system.txt, human.txt, response_format.py
+        prompt_variables: Dictionary of global prompt variables from prompts_variables.json
         
     Returns:
         Prompt object or None if creation fails
@@ -108,7 +141,8 @@ def _create_prompt_from_folder(prompt_folder_path: Path) -> Optional[Prompt]:
         return Prompt(
             prompt_template=prompt_template,
             keys=keys,
-            response_format=response_format
+            response_format=response_format,
+            prompt_variables=prompt_variables or {}
         )
         
     except Exception as e:
@@ -152,6 +186,9 @@ def load_prompts_from_folder(folder_path: str) -> Dict[str, Prompt]:
     
     logger.info(f"Loading prompts from folder: {folder_path}")
     
+    # Load global prompt variables from prompts_variables.json
+    prompt_variables = _load_prompt_variables_from_folder(base_path)
+    
     prompts = {}
     
     # Find all subdirectories that could contain prompts
@@ -163,7 +200,7 @@ def load_prompts_from_folder(folder_path: str) -> Dict[str, Prompt]:
     for prompt_folder in prompt_folders:
         logger.info(f"Processing prompt folder: {prompt_folder.name}")
         
-        prompt = _create_prompt_from_folder(prompt_folder)
+        prompt = _create_prompt_from_folder(prompt_folder, prompt_variables)
         if prompt is not None:
             prompts[prompt_folder.name] = prompt
             logger.info(f"Successfully loaded prompt from: {prompt_folder.name}")

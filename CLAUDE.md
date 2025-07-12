@@ -129,6 +129,7 @@ project_name/
 │   │   ├── system.txt     # System role definition
 │   │   ├── human.txt      # Human interaction prompt
 │   │   └── response_format.py # Pydantic response schemas
+├── prompts_variables.json  # Global prompt variables and context
 └── settings.yaml          # Project configuration
 ```
 

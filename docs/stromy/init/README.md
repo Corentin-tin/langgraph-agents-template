@@ -41,9 +41,10 @@ my_ai_project/
 ├── output/                 # Final outputs
 ├── prompts/               # AI prompts and schemas
 │   └── a_prompt/
-│       ├── content/       # Main prompts
-│       ├── context/       # Context prompts
-│       └── Schema.py      # Response schemas
+│       ├── system.txt     # System prompt template
+│       ├── human.txt      # Human prompt template
+│       └── response_format.py # Response schemas
+├── prompts_variables.json  # Global prompt variables and context
 └── settings.yaml          # Project configuration
 ```
 
