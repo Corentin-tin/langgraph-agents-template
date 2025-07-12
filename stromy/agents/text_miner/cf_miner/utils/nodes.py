@@ -1,6 +1,10 @@
+import logging
 from typing import Dict, Any
 from .state import CFMinerState
 from stromy.utils.file_operations import list_files_by_extension
+from stromy.utils.prompt_loader import load_prompts_from_folder
+
+logger = logging.getLogger(__name__)
 
 
 def initialize_files_list(state: CFMinerState, config: Dict[str, Any]) -> Dict[str, Any]:
@@ -11,3 +15,20 @@ def initialize_files_list(state: CFMinerState, config: Dict[str, Any]) -> Dict[s
     file_extensions = configuration.get("file_extensions")
     
     return {"filenames": list_files_by_extension(folder_path, recursive, file_extensions)}
+
+def initialize_prompt_template(state: CFMinerState, config: Dict[str, Any]) -> Dict[str, Any]:
+    """Initialize prompts by loading them from the specified folder."""
+    configuration = config.get("configurable", {})
+    prompt_folder = configuration.get("prompt_folder")
+    
+    if not prompt_folder:
+        logger.error("No prompt_folder specified in configuration")
+        return {"errors": [("configuration", "prompt_folder not specified")]}
+    
+    try:
+        prompts = load_prompts_from_folder(prompt_folder)
+        logger.info(f"Successfully loaded {len(prompts)} prompts from {prompt_folder}")
+        return {"prompts": prompts}
+    except Exception as e:
+        logger.error(f"Failed to load prompts from {prompt_folder}: {str(e)}")
+        return {"errors": [("prompt_loading", f"Failed to load prompts: {str(e)}")]}

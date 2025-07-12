@@ -16,6 +16,7 @@ from .utils.state import (
 )
 from .utils.nodes import (
     initialize_files_list,
+    initialize_prompt_template,
 )
 
 
@@ -25,16 +26,17 @@ logger = logging.getLogger(__name__)
 cf_miner = (
     StateGraph(State, config_schema=Configuration)
     .add_node("initialize_files_list", initialize_files_list)
+    .add_node("initialize_prompt_template", initialize_prompt_template)
     .add_edge("__start__", "initialize_files_list")
-    .add_edge("initialize_files_list", END)
+    .add_edge("initialize_files_list", "initialize_prompt_template")
+    .add_edge("initialize_prompt_template", END)
     .compile(name="Document Processing Agent")
 )
 
 
 def invoke_graph(
     folder_path: str, 
-    prompt_template_folder: str,
-    response_format: BaseModel,
+    prompt_folder: str,
     recursive: bool = False,
     file_extensions: Optional[List[str]] = None,
     model: str = "gpt-4.1-nano",
@@ -45,10 +47,11 @@ def invoke_graph(
     
     Args:
         folder_path: Path to folder containing files to process
+        prompt_folder: Path to folder containing prompt templates
         recursive: Whether to include files in subfolders
         file_extensions: List of file extensions to include (e.g., ["txt", "md"])
+        model: Model to use for processing
         model_temperature: Temperature for the LLM (0-1)
-        prompt_template: Template string with {doc_text} placeholder
         
     Returns:
         Dictionary containing processing results
@@ -60,8 +63,7 @@ def invoke_graph(
             "file_extensions": file_extensions,
             "model": model,
             "model_temperature": model_temperature,
-            "prompt_template_folder": prompt_template_folder,
-            "response_format": response_format
+            "prompt_folder": prompt_folder
         }
     }
     
