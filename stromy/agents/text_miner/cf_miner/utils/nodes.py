@@ -14,7 +14,13 @@ def initialize_files_list(state: CFMinerState, config: Dict[str, Any]) -> Dict[s
     recursive = configuration.get("recursive", False)
     file_extensions = configuration.get("file_extensions")
     
-    return {"filenames": list_files_by_extension(folder_path, recursive, file_extensions)}
+    try:
+        filenames = list_files_by_extension(folder_path, recursive, file_extensions)
+        logger.info(f"Successfully found {len(filenames)} files in {folder_path} (recursive={recursive})")
+        return {"filenames": filenames}
+    except Exception as e:
+        logger.error(f"Failed to list files in {folder_path}: {str(e)}")
+        return {"errors": [("file_listing", f"Failed to list files: {str(e)}")]}
 
 def initialize_prompt_template(state: CFMinerState, config: Dict[str, Any]) -> Dict[str, Any]:
     """Initialize prompts by loading them from the specified folder."""
