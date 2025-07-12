@@ -1,4 +1,4 @@
-from typing import List, Tuple, Optional, TypedDict, Dict
+from typing import List, Tuple, Optional, TypedDict, Dict, Any
 from langchain_core.prompts.chat import (
     ChatPromptTemplate,
 )
@@ -26,3 +26,4 @@ class CFMinerState:
     prompts: Dict[str, Prompt] = field(default_factory=dict)
     results: List[BaseModel] = field(default_factory=list)
     errors: List[Tuple[str, str]] = field(default_factory=list)
+    extracts: Dict[str, Dict[str, Any]] = field(default_factory=dict)

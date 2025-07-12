@@ -40,7 +40,8 @@ config = [
 # LangGraph integration
 langgraph = [
     "langgraph-cli[inmem]",
-    "langchain-community"
+    "langchain-community",
+    "langchain-openai"
 ]
 
 # Development dependencies

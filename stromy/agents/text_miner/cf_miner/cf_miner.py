@@ -17,6 +17,7 @@ from .utils.state import (
 from .utils.nodes import (
     initialize_files_list,
     initialize_prompt_template,
+    extract_from_documents,
 )
 
 
@@ -27,9 +28,11 @@ cf_miner = (
     StateGraph(State, config_schema=Configuration)
     .add_node("initialize_files_list", initialize_files_list)
     .add_node("initialize_prompt_template", initialize_prompt_template)
+    .add_node("extract_from_documents", extract_from_documents)
     .add_edge("__start__", "initialize_files_list")
     .add_edge("initialize_files_list", "initialize_prompt_template")
-    .add_edge("initialize_prompt_template", END)
+    .add_edge("initialize_prompt_template", "extract_from_documents")
+    .add_edge("extract_from_documents", END)
     .compile(name="Document Processing Agent")
 )
 
