@@ -78,14 +78,13 @@ project_name/
 ├── output/                 # Final results
 ├── prompts/               # AI prompts and schemas
 │   ├── a_prompt/          # First prompt set
-│   │   ├── content/       # Main analysis prompts
-│   │   │   ├── system.txt # System role definition
-│   │   │   └── human.txt  # Human interaction prompt
-│   │   ├── context/       # Context enhancement prompts
-│   │   │   ├── system.txt # Context system prompt
-│   │   │   └── human.txt  # Context human prompt
-│   │   └── Schema.py      # Pydantic response schemas
+│   │   ├── system.txt     # System role definition
+│   │   ├── human.txt      # Human interaction prompt
+│   │   └── response_format.py # Pydantic response schemas
 │   ├── b_prompt/          # Additional prompt sets (if requested)
+│   │   ├── system.txt     # System role definition
+│   │   ├── human.txt      # Human interaction prompt
+│   │   └── response_format.py # Pydantic response schemas
 │   └── ...
 └── settings.yaml          # Project configuration
 ```
@@ -192,9 +191,6 @@ base_directories:
   - "db"
   - "reports"
   - "models"
-prompt_subdirectories:
-  - "content"
-  - "context"
 template_directory: null
 custom_templates: {}
 encoding: "utf-8"

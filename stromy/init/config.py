@@ -26,11 +26,7 @@ class ProjectConfig:
         'db',
     ])
     
-    # Prompt configuration
-    prompt_subdirectories: List[str] = field(default_factory=lambda: [
-        'content',
-        'context'
-    ])
+    # Prompt configuration - flattened structure (no subdirectories)
     
     # Template configuration
     template_directory: Optional[str] = None
@@ -69,8 +65,7 @@ class ProjectConfig:
         directories = []
         for i in range(self.number_of_prompts):
             prompt_letter = chr(97 + i)  # 97 is ASCII for 'a'
-            for subdir in self.prompt_subdirectories:
-                directories.append(str(Path('prompts') / f'{prompt_letter}_prompt' / subdir))
+            directories.append(str(Path('prompts') / f'{prompt_letter}_prompt'))
         return directories
     
     def get_all_directories(self) -> List[str]:
@@ -96,11 +91,9 @@ class ProjectConfig:
             prompt_base = Path('prompts') / f'{prompt_letter}_prompt'
             
             files.extend([
-                (str(prompt_base / 'Schema.py'), template_base / 'Schema.py'),
-                (str(prompt_base / 'content' / 'system.txt'), template_base / 'content' / 'system.txt'),
-                (str(prompt_base / 'content' / 'human.txt'), template_base / 'content' / 'human.txt'),
-                (str(prompt_base / 'context' / 'system.txt'), template_base / 'context' / 'system.txt'),
-                (str(prompt_base / 'context' / 'human.txt'), template_base / 'context' / 'human.txt')
+                (str(prompt_base / 'response_format.py'), template_base / 'response_format.py'),
+                (str(prompt_base / 'system.txt'), template_base / 'system.txt'),
+                (str(prompt_base / 'human.txt'), template_base / 'human.txt')
             ])
         
         return files
@@ -146,7 +139,6 @@ class ProjectConfig:
             'base_folder': self.base_folder,
             'number_of_prompts': self.number_of_prompts,
             'base_directories': self.base_directories,
-            'prompt_subdirectories': self.prompt_subdirectories,
             'template_directory': self.template_directory,
             'custom_templates': self.custom_templates,
             'encoding': self.encoding,
