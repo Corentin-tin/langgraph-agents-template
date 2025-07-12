@@ -143,3 +143,11 @@ stromy/agents/agent_name/
 │   └── tools.py           # Agent tools
 └── __init__.py
 ```
+
+## Resources and Documentation
+
+- You can use this folder `@docs/LangGraph/official-docs/` for official LangGraph documentation
+
+## Development Environment
+
+- For development we use a conda env named stromy_dev (stromy otherwise but first propose the stromy_dev env)
