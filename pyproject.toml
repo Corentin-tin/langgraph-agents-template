@@ -27,9 +27,9 @@ dependencies = [
 [project.optional-dependencies]
 # Document processing with advanced features
 document-processing = [
-    "u_loader",
+    "u_loader @ git+https://github.com/Corentin-tin/u-loader",
     "pypdf",
-    "langchain_community"
+    "langchain-community"
 ]
 
 # Configuration file support
@@ -40,7 +40,7 @@ config = [
 # LangGraph integration
 langgraph = [
     "langgraph-cli[inmem]",
-    "langchain_community"
+    "langchain-community"
 ]
 
 # Development dependencies
