@@ -109,11 +109,7 @@ def normalize_column(
                 f"{column_name}_item": item,  # The actual list item
                 f"{column_name}_order": item_idx,  # Preserve order
             }
-            
-            # Add source_filename if it exists in the parent
-            if "source_filename" in row:
-                record["source_filename"] = row["source_filename"]
-                
+                            
             normalized_records.append(record)
     
     # Create the normalized DataFrame
