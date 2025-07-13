@@ -1,4 +1,5 @@
 import logging
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Dict, Any
 from .state import CFMinerState
 from stromy.utils.file_operations import list_files_by_extension
@@ -43,10 +44,11 @@ def initialize_prompt_template(state: CFMinerState, config: Dict[str, Any]) -> D
 
 
 def extract_from_documents(state: CFMinerState, config: Dict[str, Any]) -> Dict[str, Any]:
-    """Extract structured data from documents using prompts and LLM."""
+    """Extract structured data from documents using prompts and LLMs."""
     configuration = config.get("configurable", {})
     model_name = configuration.get("model", "gpt-4o-mini")
     temperature = configuration.get("model_temperature", 0)
+    max_workers = configuration.get("max_workers", 1)
     
     if not state.filenames:
         logger.warning("No filenames found in state")
@@ -61,65 +63,67 @@ def extract_from_documents(state: CFMinerState, config: Dict[str, Any]) -> Dict[
         model = chat_models.init_chat_model(f"openai:{model_name}", temperature=temperature)
         logger.info(f"Initialized model: {model_name} with temperature {temperature}")
         
-        extracts = {}
-        
-        # Process each file
-        for filename in state.filenames:
-            logger.info(f"Processing file: {filename}")
-            file_extracts = {}
+        if max_workers == 1:
+            logger.info(f"Processing {len(state.filenames)} files with {len(state.prompts)} prompts sequentially")
+            # Sequential processing using the same function as parallel processing
+            extracts = {}
             
-            try:
-                # Load document with metadata
-                document = load_document_with_metadata(filename)
+            # Process each file
+            for filename in state.filenames:
+                logger.info(f"Processing file: {filename}")
+                file_extracts = {}
                 
-                # Process each prompt
+                # Process each prompt using the same function as parallel processing
                 for prompt_name, prompt in state.prompts.items():
-                    logger.debug(f"Applying prompt '{prompt_name}' to file '{filename}'")
+                    _, _, result, error = process_single_file_prompt(
+                        model, filename, prompt_name, prompt
+                    )
                     
-                    try:
-                        # Create structured output model
-                        structured_model = model.with_structured_output(prompt.response_format)
-                        
-                        # Build template variables dynamically based on prompt keys
-                        template_vars = {}
-                        
-                        # Handle page_content separately (always from document content)
-                        if "page_content" in prompt.keys:
-                            template_vars["page_content"] = document.page_content
-                        
-                        # Handle other variables with 3-tier fallback system
-                        for key in prompt.keys:
-                            if key != "page_content":  # Skip page_content as it's handled above
-                                # 1. First try document metadata
-                                if key in document.metadata and document.metadata[key]:
-                                    template_vars[key] = document.metadata[key]
-                                # 2. Fall back to prompt variables from prompts_variables.json
-                                elif key in prompt.prompt_variables:
-                                    template_vars[key] = prompt.prompt_variables[key]
-                                    logger.debug(f"Using prompt variable for '{key}': {prompt.prompt_variables[key]}")
-                                # 3. Final fallback to empty string
-                                else:
-                                    template_vars[key] = ""
-                                    logger.debug(f"No value found for template variable '{key}', using empty string")
-                        
-                        # Format the prompt with the dynamically built variables
-                        formatted_messages = prompt.prompt_template.format_messages(**template_vars)
-                        
-                        # Call the model with structured output
-                        result = structured_model.invoke(formatted_messages)
-                        file_extracts[prompt_name] = result
-                        
-                        logger.debug(f"Successfully extracted data for prompt '{prompt_name}' from file '{filename}'")
-                        
-                    except Exception as e:
-                        logger.error(f"Failed to process prompt '{prompt_name}' for file '{filename}': {str(e)}")
+                    if error:
                         file_extracts[prompt_name] = None
-                        
-                extracts[filename] = file_extracts
+                        logger.error(f"Failed to process prompt '{prompt_name}' for file '{filename}': {error}")
+                    else:
+                        file_extracts[prompt_name] = result
+                        logger.debug(f"Successfully extracted data for prompt '{prompt_name}' from file '{filename}'")
                 
-            except Exception as e:
-                logger.error(f"Failed to process file '{filename}': {str(e)}")
-                extracts[filename] = {}
+                extracts[filename] = file_extracts
+        else:
+            # Parallel processing
+            logger.info(f"Processing {len(state.filenames)} files with {len(state.prompts)} prompts using {max_workers} parallel workers")
+            
+            extracts = {}
+            
+            # Create a list of all file-prompt combinations for parallel processing
+            tasks = []
+            for filename in state.filenames:
+                for prompt_name, prompt in state.prompts.items():
+                    tasks.append((model, filename, prompt_name, prompt))
+            
+            logger.info(f"Created {len(tasks)} tasks for parallel processing")
+            
+            # Process tasks in parallel using ThreadPoolExecutor
+            with ThreadPoolExecutor(max_workers=max_workers) as executor:
+                # Submit all tasks
+                future_to_task = {
+                    executor.submit(process_single_file_prompt, *task): task 
+                    for task in tasks
+                }
+                
+                # Collect results as they complete
+                for future in as_completed(future_to_task):
+                    filename, prompt_name, result, error = future.result()
+                    
+                    # Initialize file extracts if not exists
+                    if filename not in extracts:
+                        extracts[filename] = {}
+                    
+                    # Store result or error
+                    if error:
+                        extracts[filename][prompt_name] = None
+                        logger.error(f"Task failed for file '{filename}' with prompt '{prompt_name}': {error}")
+                    else:
+                        extracts[filename][prompt_name] = result
+                        logger.debug(f"Task completed successfully for file '{filename}' with prompt '{prompt_name}'")
         
         logger.info(f"Successfully processed {len(extracts)} files with {len(state.prompts)} prompts each")
         return {"extracts": extracts}
@@ -127,3 +131,52 @@ def extract_from_documents(state: CFMinerState, config: Dict[str, Any]) -> Dict[
     except Exception as e:
         logger.error(f"Failed to initialize model or process documents: {str(e)}")
         return {"errors": [("extraction", f"Failed to extract from documents: {str(e)}")]}
+
+
+def process_single_file_prompt(model, filename, prompt_name, prompt):
+    """Process a single file with a single prompt - designed for parallel execution."""
+    logger.debug(f"Processing file '{filename}' with prompt '{prompt_name}'")
+    
+    try:
+        # Load document with metadata
+        document = load_document_with_metadata(filename)
+        
+        # Create structured output model
+        structured_model = model.with_structured_output(prompt.response_format)
+        
+        # Build template variables dynamically based on prompt keys
+        template_vars = {}
+        
+        # Handle page_content separately (always from document content)
+        if "page_content" in prompt.keys:
+            template_vars["page_content"] = document.page_content
+        
+        # Handle other variables with 3-tier fallback system
+        for key in prompt.keys:
+            if key != "page_content":  # Skip page_content as it's handled above
+                # 1. First try document metadata
+                if key in document.metadata and document.metadata[key]:
+                    template_vars[key] = document.metadata[key]
+                # 2. Fall back to prompt variables from prompts_variables.json
+                elif key in prompt.prompt_variables:
+                    template_vars[key] = prompt.prompt_variables[key]
+                    logger.debug(f"Using prompt variable for '{key}': {prompt.prompt_variables[key]}")
+                # 3. Final fallback to empty string
+                else:
+                    template_vars[key] = ""
+                    logger.debug(f"No value found for template variable '{key}', using empty string")
+        
+        # Format the prompt with the dynamically built variables
+        formatted_messages = prompt.prompt_template.format_messages(**template_vars)
+        
+        # Call the model with structured output
+        result = structured_model.invoke(formatted_messages)
+        
+        logger.debug(f"Successfully processed file '{filename}' with prompt '{prompt_name}'")
+        return (filename, prompt_name, result, None)
+        
+    except Exception as e:
+        logger.error(f"Failed to process file '{filename}' with prompt '{prompt_name}': {str(e)}")
+        return (filename, prompt_name, None, str(e))
+
+
