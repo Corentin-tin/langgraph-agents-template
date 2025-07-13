@@ -5,6 +5,7 @@ from .state import CFMinerState
 from stromy.utils.file_operations import list_files_by_extension
 from stromy.utils.prompt_loader import load_prompts_from_folder
 from stromy.utils.document_loading import load_document_with_metadata
+from stromy.utils.database_operations import extract_state_to_csv
 from langchain import chat_models
 
 logger = logging.getLogger(__name__)
@@ -178,5 +179,35 @@ def process_single_file_prompt(model, filename, prompt_name, prompt):
     except Exception as e:
         logger.error(f"Failed to process file '{filename}' with prompt '{prompt_name}': {str(e)}")
         return (filename, prompt_name, None, str(e))
+
+
+def extract_to_database(state: CFMinerState, config: Dict[str, Any]) -> Dict[str, Any]:
+    """Extract data from the state and save as CSV files grouped by prompt name."""
+    configuration = config.get("configurable", {})
+    output_folder_path = configuration.get("output_folder_path", "./db")
+    key_name = configuration.get("key_name", "extracts")
+    
+    # Use the utility function to extract data to CSV
+    files_created, prompts_processed, error_message = extract_state_to_csv(
+        state=state,
+        key_name=key_name,
+        output_folder_path=output_folder_path,
+        add_source_filename=True
+    )
+    
+    if error_message:
+        logger.error(f"Database extraction failed: {error_message}")
+        return {"errors": [("database_extraction", error_message)]}
+    
+    result = {
+        "database_extracts": {
+            "files_created": files_created,
+            "prompts_processed": prompts_processed,
+            "output_folder": output_folder_path
+        }
+    }
+    
+    logger.info(f"Successfully created {files_created} CSV files in {output_folder_path}")
+    return result
 
 

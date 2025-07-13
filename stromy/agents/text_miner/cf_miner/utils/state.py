@@ -18,6 +18,9 @@ class CFMinerConfiguration(TypedDict):
     # The model
     model: str
     model_temperature: float
+    # Database extraction parameters
+    output_folder_path: Optional[str]
+    key_name: Optional[str]
 
 @dataclass
 class CFMinerState:
@@ -27,3 +30,4 @@ class CFMinerState:
     results: List[BaseModel] = field(default_factory=list)
     errors: List[Tuple[str, str]] = field(default_factory=list)
     extracts: Dict[str, Dict[str, Any]] = field(default_factory=dict)
+    database_extracts: Dict[str, Any] = field(default_factory=dict)
