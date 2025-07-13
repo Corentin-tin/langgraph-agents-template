@@ -4,17 +4,16 @@ Stromy includes LangGraph-based agents for document processing and analysis. The
 
 ## Available Agents
 
-**[📖 Full CF Miner Documentation](text_miner/cf_miner.md)**
-
 ### Context-Free Miner (`cf_miner`)
 
-The Context-Free Miner is a document processing agent that extracts structured information from documents following predefined specifications.
+The Context-Free Miner is a document processing agent that extracts structured information from documents following predefined specifications. Supports both sequential and parallel processing.
 
 **Features:**
 - Document processing with configurable prompts
 - Recursive folder processing
 - File extension filtering  
 - Configurable model selection and temperature
+- Parallel processing with configurable worker count
 - Built with LangGraph for workflow orchestration
 
 **[📖 Full CF Miner Documentation](text_miner/cf_miner.md)**
@@ -22,11 +21,11 @@ The Context-Free Miner is a document processing agent that extracts structured i
 **Agent Structure:**
 ```
 stromy/agents/text_miner/cf_miner/
-├── cf_miner.py        # Main agent implementation
-├── utils/             # Agent utilities
-│   ├── nodes.py       # LangGraph nodes
-│   ├── state.py       # State management
-│   └── tools.py       # Agent tools
+├── cf_miner.py          # Main agent with parallel capabilities
+├── utils/               # Agent utilities
+│   ├── nodes.py         # LangGraph nodes with parallel processing
+│   ├── state.py         # State management
+│   └── tools.py         # Agent tools
 ```
 
 ## Usage
@@ -36,14 +35,26 @@ stromy/agents/text_miner/cf_miner/
 ```python
 from stromy.agents.text_miner.cf_miner.cf_miner import invoke_graph
 
-# Process documents with Context-Free Miner
+# Sequential processing (default)
 results = invoke_graph(
     folder_path="project/input_loaded",
     prompt_folder="project/prompts/a_prompt",
     recursive=True,
     file_extensions=["txt", "md", "json"],
-    model="gpt-4.1-nano",
+    model="gpt-4o-mini",
     model_temperature=0
+    # max_workers=1 is the default, no need to specify
+)
+
+# Parallel processing
+results = invoke_graph(
+    folder_path="project/input_loaded",
+    prompt_folder="project/prompts/a_prompt",
+    recursive=True,
+    file_extensions=["txt", "md", "json"],
+    model="gpt-4o-mini",
+    model_temperature=0,
+    max_workers=4  # Parallel processing with 4 workers
 )
 ```
 

@@ -1,4 +1,4 @@
-"""LangGraph agent for context free extraction.
+"""LangGraph agent for context free extraction with parallel processing.
 
 Iterates through files in a specified folder and extracts information
 following a structured specification.
@@ -44,6 +44,7 @@ def invoke_graph(
     file_extensions: Optional[List[str]] = None,
     model: str = "gpt-4.1-nano",
     model_temperature: float = 0,
+    max_workers: int = 1,
 ) -> Dict[str, Any]:
     """
     Function to invoke the graph with specified parameters.
@@ -55,6 +56,7 @@ def invoke_graph(
         file_extensions: List of file extensions to include (e.g., ["txt", "md"])
         model: Model to use for processing
         model_temperature: Temperature for the LLM (0-1)
+        max_workers: Number of parallel workers for API calls (default: 1 for sequential)
         
     Returns:
         Dictionary containing processing results
@@ -66,7 +68,8 @@ def invoke_graph(
             "file_extensions": file_extensions,
             "model": model,
             "model_temperature": model_temperature,
-            "prompt_folder": prompt_folder
+            "prompt_folder": prompt_folder,
+            "max_workers": max_workers
         }
     }
     

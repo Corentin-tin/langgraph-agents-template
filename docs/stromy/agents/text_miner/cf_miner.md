@@ -1,6 +1,6 @@
 # Context-Free Miner (cf_miner)
 
-The Context-Free Miner is a LangGraph-based agent designed for structured information extraction from documents. It processes documents in batches using configurable prompts and returns structured data according to predefined Pydantic schemas.
+The Context-Free Miner is a LangGraph-based agent designed for structured information extraction from documents. It processes documents in batches using configurable prompts and returns structured data according to predefined Pydantic schemas. The agent supports both sequential and parallel processing for optimal performance.
 
 ## Overview
 
@@ -23,6 +23,7 @@ The CF Miner agent follows a three-step workflow:
 ## Key Features
 
 - **Structured Output**: Uses Pydantic models for consistent data extraction
+- **Parallel Processing**: Configurable parallel execution with ThreadPoolExecutor for improved performance
 - **Flexible Configuration**: Configurable file filtering, models, and temperature settings
 - **Error Handling**: Robust error handling with detailed logging
 - **Template Variables**: Dynamic template variable resolution with fallback system
@@ -45,32 +46,34 @@ The CF Miner agent follows a three-step workflow:
 | `file_extensions` | List[str] | `None` | Filter files by extensions (e.g., ["txt", "md"]) |
 | `model` | str | `"gpt-4o-mini"` | OpenAI model to use for processing |
 | `model_temperature` | float | `0` | LLM temperature (0-1) |
+| `max_workers` | int | `1` | Number of parallel workers (1=sequential, >1=parallel) |
 
 ## Usage Examples
 
-### Basic Usage
+### Basic Usage (Sequential)
 
 ```python
 from stromy.agents.text_miner.cf_miner.cf_miner import invoke_graph
 
-# Process all files in a folder with a single prompt
+# Process all files in a folder with a single prompt (sequential by default)
 results = invoke_graph(
     folder_path="project/input_loaded",
-    prompt_folder="project/prompts/a_prompt"
+    prompt_folder="project/prompts/a_prompt",
 )
 ```
 
 ### Advanced Configuration
 
 ```python
-# Process specific file types recursively with custom model
+# Process specific file types recursively with custom model and parallel processing
 results = invoke_graph(
     folder_path="project/input_loaded",
     prompt_folder="project/prompts/analysis_prompt",
     recursive=True,
     file_extensions=["txt", "md", "json"],
     model="gpt-4",
-    model_temperature=0.2
+    model_temperature=0.2,
+    max_workers=6  # Parallel processing with 6 workers
 )
 ```
 
