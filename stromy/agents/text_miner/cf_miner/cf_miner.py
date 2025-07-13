@@ -18,6 +18,7 @@ from .utils.nodes import (
     initialize_files_list,
     initialize_prompt_template,
     extract_from_documents,
+    extract_to_database,
 )
 
 
@@ -29,10 +30,12 @@ cf_miner = (
     .add_node("initialize_files_list", initialize_files_list)
     .add_node("initialize_prompt_template", initialize_prompt_template)
     .add_node("extract_from_documents", extract_from_documents)
+    .add_node("extract_to_database", extract_to_database)
     .add_edge("__start__", "initialize_files_list")
     .add_edge("initialize_files_list", "initialize_prompt_template")
     .add_edge("initialize_prompt_template", "extract_from_documents")
-    .add_edge("extract_from_documents", END)
+    .add_edge("extract_from_documents", "extract_to_database")
+    .add_edge("extract_to_database", END)
     .compile(name="Document Processing Agent")
 )
 
@@ -45,6 +48,9 @@ def invoke_graph(
     model: str = "gpt-4.1-nano",
     model_temperature: float = 0,
     max_workers: int = 1,
+    output_folder_path: Optional[str] = None,
+    key_name: str = "extracts",
+    enable_normalization: bool = True,
 ) -> Dict[str, Any]:
     """
     Function to invoke the graph with specified parameters.
@@ -57,6 +63,9 @@ def invoke_graph(
         model: Model to use for processing
         model_temperature: Temperature for the LLM (0-1)
         max_workers: Number of parallel workers for API calls (default: 1 for sequential)
+        output_folder_path: Path where CSV files will be saved (default: None)
+        key_name: Name of the state key containing extracts (default: "extracts")
+        enable_normalization: Whether to create normalized tables with foreign keys (default: True)
         
     Returns:
         Dictionary containing processing results
@@ -69,7 +78,10 @@ def invoke_graph(
             "model": model,
             "model_temperature": model_temperature,
             "prompt_folder": prompt_folder,
-            "max_workers": max_workers
+            "max_workers": max_workers,
+            "output_folder_path": output_folder_path,
+            "key_name": key_name,
+            "enable_normalization": enable_normalization
         }
     }
     

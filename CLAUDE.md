@@ -12,7 +12,7 @@ Stromy is a comprehensive framework for developing LangGraph-based AI report and
 - `stromy/cli/` - Command-line interface with subcommands for `init`, `process-docs`, and `config`
 - `stromy/init/` - Project structure creation and configuration management
 - `stromy/utils/` - Utility functions for document loading, file operations, and template processing
-- `agents/` - LangGraph-based AI agents for analytical workflows
+- `stromy/agents/` - LangGraph-based AI agents for analytical workflows
 - `workspaces/` - Working directory for projects and configurations
 
 **Main Entry Point:**
