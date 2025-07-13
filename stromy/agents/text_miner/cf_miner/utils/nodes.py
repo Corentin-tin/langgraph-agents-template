@@ -182,17 +182,19 @@ def process_single_file_prompt(model, filename, prompt_name, prompt):
 
 
 def extract_to_database(state: CFMinerState, config: Dict[str, Any]) -> Dict[str, Any]:
-    """Extract data from the state and save as CSV files grouped by prompt name."""
+    """Extract data from the state and save as both direct and normalized CSV files."""
     configuration = config.get("configurable", {})
     output_folder_path = configuration.get("output_folder_path", "./db")
     key_name = configuration.get("key_name", "extracts")
+    enable_normalization = configuration.get("enable_normalization", True)
     
-    # Use the utility function to extract data to CSV
-    files_created, prompts_processed, error_message = extract_state_to_csv(
+    # Use the enhanced utility function to extract data to both direct and normalized CSVs
+    direct_files_created, normalized_files_created, prompts_processed, error_message = extract_state_to_csv(
         state=state,
         key_name=key_name,
         output_folder_path=output_folder_path,
-        add_source_filename=True
+        add_source_filename=True,
+        enable_normalization=enable_normalization
     )
     
     if error_message:
@@ -201,13 +203,16 @@ def extract_to_database(state: CFMinerState, config: Dict[str, Any]) -> Dict[str
     
     result = {
         "database_extracts": {
-            "files_created": files_created,
+            "direct_files_created": direct_files_created,
+            "normalized_files_created": normalized_files_created,
+            "total_files_created": direct_files_created + normalized_files_created,
             "prompts_processed": prompts_processed,
-            "output_folder": output_folder_path
+            "output_folder": output_folder_path,
+            "normalization_enabled": enable_normalization
         }
     }
     
-    logger.info(f"Successfully created {files_created} CSV files in {output_folder_path}")
+    logger.info(f"Successfully created {direct_files_created} direct and {normalized_files_created} normalized CSV files in {output_folder_path}")
     return result
 
 

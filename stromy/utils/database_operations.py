@@ -12,36 +12,207 @@ from typing import Dict, Any, List, Tuple, Optional
 logger = logging.getLogger(__name__)
 
 
+
+def detect_list_columns(df: pd.DataFrame) -> List[str]:
+    """
+    Detect columns in a DataFrame that contain list or array values.
+    
+    Args:
+        df: DataFrame to analyze
+        
+    Returns:
+        List of column names that contain list/array values
+    """
+    list_columns = []
+    
+    for col in df.columns:
+        # Skip if column is empty
+        if df[col].isna().all():
+            continue
+            
+        # Get first non-null value for type checking
+        first_valid_idx = df[col].first_valid_index()
+        if first_valid_idx is None:
+            continue
+            
+        sample_value = df[col].iloc[first_valid_idx]
+        
+        # Check if the value is a list, tuple, or array-like
+        if isinstance(sample_value, (list, tuple)):
+            list_columns.append(col)
+        elif hasattr(sample_value, '__iter__') and not isinstance(sample_value, (str, dict)):
+            # Check for pandas arrays or other iterable types (excluding strings and dicts)
+            try:
+                # Try to convert to list to see if it's truly list-like
+                list(sample_value)
+                list_columns.append(col)
+            except (TypeError, ValueError):
+                # Not a list-like structure
+                continue
+    
+    return list_columns
+
+
+def normalize_column(
+    df: pd.DataFrame, 
+    column_name: str, 
+    parent_table_name: str, 
+    parent_id_column: str = "id"
+) -> Tuple[pd.DataFrame, pd.DataFrame, str]:
+    """
+    Normalize a list column into a separate table with foreign key relationship.
+    
+    Args:
+        df: DataFrame containing the list column
+        column_name: Name of the column to normalize
+        parent_table_name: Name of the parent table (for naming the new table)
+        parent_id_column: Name of the parent ID column for foreign key
+        
+    Returns:
+        Tuple of (updated_main_df, normalized_df, normalized_table_name)
+    """
+    normalized_table_name = f"{parent_table_name}_{column_name}"
+    
+    # Create the normalized records
+    normalized_records = []
+    
+    for _, row in df.iterrows():
+        list_values = row[column_name]
+        parent_id = row[parent_id_column]
+        
+        # Handle null/empty values more carefully
+        try:
+            if pd.isna(list_values):
+                continue
+        except (ValueError, TypeError):
+            # Handle cases where pd.isna fails (e.g., with lists)
+            if list_values is None:
+                continue
+        
+        if hasattr(list_values, '__len__') and len(list_values) == 0:
+            continue
+            
+        # Handle different types of list-like objects
+        if isinstance(list_values, (list, tuple)):
+            items = list_values
+        elif hasattr(list_values, '__iter__') and not isinstance(list_values, (str, dict)):
+            items = list(list_values)
+        else:
+            # Single value, treat as single-item list
+            items = [list_values]
+        
+        # Create records for each item in the list
+        for item_idx, item in enumerate(items):
+            record = {
+                "id": len(normalized_records) + 1,  # Auto-incrementing ID
+                f"{parent_table_name}_id": parent_id,  # Foreign key
+                f"{column_name}_item": item,  # The actual list item
+                f"{column_name}_order": item_idx,  # Preserve order
+            }
+            
+            # Add source_filename if it exists in the parent
+            if "source_filename" in row:
+                record["source_filename"] = row["source_filename"]
+                
+            normalized_records.append(record)
+    
+    # Create the normalized DataFrame
+    normalized_df = pd.DataFrame(normalized_records) if normalized_records else pd.DataFrame()
+    
+    # Remove the list column from the main DataFrame
+    updated_main_df = df.drop(columns=[column_name])
+    
+    return updated_main_df, normalized_df, normalized_table_name
+
+
+def recursively_normalize_dataframe(
+    df: pd.DataFrame, 
+    table_name: str
+) -> Dict[str, pd.DataFrame]:
+    """
+    Recursively normalize a DataFrame by extracting all list columns into separate tables.
+    
+    Args:
+        df: DataFrame to normalize
+        table_name: Base name for the table (used for naming normalized tables)
+        
+    Returns:
+        Dictionary mapping table names to DataFrames
+    """
+    # Ensure the main table has an ID column
+    if "id" not in df.columns:
+        df = df.copy()
+        df.insert(0, "id", range(1, len(df) + 1))
+    
+    all_tables = {}
+    tables_to_process = [(df, table_name)]
+    
+    while tables_to_process:
+        current_df, current_table_name = tables_to_process.pop(0)
+        
+        # Detect list columns in current table
+        list_columns = detect_list_columns(current_df)
+        
+        if not list_columns:
+            # No more list columns, add to final tables
+            all_tables[current_table_name] = current_df
+        else:
+            # Process each list column
+            working_df = current_df.copy()
+            
+            for list_col in list_columns:
+                # Normalize this column
+                working_df, normalized_df, normalized_table_name = normalize_column(
+                    working_df, list_col, current_table_name
+                )
+                
+                # Add normalized table to processing queue for recursive normalization
+                if not normalized_df.empty:
+                    tables_to_process.append((normalized_df, normalized_table_name))
+            
+            # Add the main table (now without list columns) to final tables
+            all_tables[current_table_name] = working_df
+    
+    return all_tables
+
+
 def extract_to_csv(
     data_dict: Dict[str, Dict[str, Any]], 
     output_folder_path: str,
-    add_source_filename: bool = True
-) -> Tuple[int, List[str], Optional[str]]:
+    add_source_filename: bool = True,
+    enable_normalization: bool = True
+) -> Tuple[int, int, List[str], Optional[str]]:
     """
-    Extract data from a nested dictionary and save as CSV files grouped by prompt name.
+    Extract data to both direct and normalized CSV structures.
     
     Args:
         data_dict: Dictionary with structure {filename: {prompt_name: data, ...}, ...}
-        output_folder_path: Path where CSV files will be saved
-        add_source_filename: Whether to add source_filename column to each CSV
+        output_folder_path: Base path where CSV folders will be created
+        add_source_filename: Whether to add source_filename column to CSVs
+        enable_normalization: Whether to create normalized tables
         
     Returns:
-        Tuple of (files_created, prompts_processed, error_message)
-        - files_created: Number of CSV files successfully created
-        - prompts_processed: List of prompt names that were processed
-        - error_message: Error message if failed, None if successful
+        Tuple of (direct_files_created, normalized_files_created, prompts_processed, error_message)
     """
-    
     if not data_dict:
         logger.warning("No data provided to extract_to_csv")
-        return 0, [], None
+        return 0, 0, [], None
     
     try:
-        # Create output directory if it doesn't exist
+        # Create base output directory
         os.makedirs(output_folder_path, exist_ok=True)
-        logger.info(f"Ensured output directory exists: {output_folder_path}")
         
-        # Group data by prompt_name across all files
+        # Create subdirectories
+        direct_folder = os.path.join(output_folder_path, "direct_extracts_tables")
+        normalized_folder = os.path.join(output_folder_path, "normalised_extracts_tables")
+        
+        os.makedirs(direct_folder, exist_ok=True)
+        if enable_normalization:
+            os.makedirs(normalized_folder, exist_ok=True)
+        
+        logger.info(f"Created output directories: {direct_folder}, {normalized_folder}")
+        
+        # Group data by prompt_name across all files (same as original logic)
         prompt_data = {}
         
         for filename, file_extracts in data_dict.items():
@@ -71,60 +242,81 @@ def extract_to_csv(
                     
                     prompt_data[prompt_name].append(data_dict_row)
         
-        files_created = 0
+        direct_files_created = 0
+        normalized_files_created = 0
         prompts_processed = []
         
-        # Create CSV file for each prompt_name
+        # Process each prompt's data
         for prompt_name, records in prompt_data.items():
-            if records:  # Only create files if we have data
-                try:
-                    df = pd.DataFrame(records)
-                    csv_filename = f"{prompt_name}.csv"
-                    csv_path = os.path.join(output_folder_path, csv_filename)
+            if not records:  # Skip if no data
+                continue
+                
+            try:
+                # Create main DataFrame
+                df = pd.DataFrame(records)
+                
+                # 1. Create direct extract (original behavior)
+                direct_csv_path = os.path.join(direct_folder, f"{prompt_name}.csv")
+                df.to_csv(direct_csv_path, index=False)
+                direct_files_created += 1
+                
+                logger.info(f"Created direct CSV: {direct_csv_path} with {len(records)} records")
+                
+                # 2. Create normalized extracts (if enabled)
+                if enable_normalization:
+                    normalized_tables = recursively_normalize_dataframe(df, prompt_name)
                     
-                    df.to_csv(csv_path, index=False)
-                    files_created += 1
-                    prompts_processed.append(prompt_name)
-                    
-                    logger.info(f"Created CSV file: {csv_path} with {len(records)} records")
-                    
-                except Exception as e:
-                    error_msg = f"Failed to create CSV for prompt '{prompt_name}': {str(e)}"
-                    logger.error(error_msg)
-                    return files_created, prompts_processed, error_msg
+                    for table_name, table_df in normalized_tables.items():
+                        if not table_df.empty:
+                            normalized_csv_path = os.path.join(normalized_folder, f"{table_name}.csv")
+                            table_df.to_csv(normalized_csv_path, index=False)
+                            normalized_files_created += 1
+                            
+                            logger.info(f"Created normalized CSV: {normalized_csv_path} with {len(table_df)} records")
+                
+                prompts_processed.append(prompt_name)
+                
+            except Exception as e:
+                error_msg = f"Failed to create CSV files for prompt '{prompt_name}': {str(e)}"
+                logger.error(error_msg)
+                return direct_files_created, normalized_files_created, prompts_processed, error_msg
         
-        logger.info(f"Successfully created {files_created} CSV files in {output_folder_path}")
-        return files_created, prompts_processed, None
+        logger.info(f"Successfully created {direct_files_created} direct and {normalized_files_created} normalized CSV files")
+        return direct_files_created, normalized_files_created, prompts_processed, None
         
     except Exception as e:
         error_msg = f"Failed to extract to CSV: {str(e)}"
         logger.error(error_msg)
-        return 0, [], error_msg
+        return 0, 0, [], error_msg
 
 
 def extract_state_to_csv(
     state: Any,
     key_name: str,
     output_folder_path: str,
-    add_source_filename: bool = True
-) -> Tuple[int, List[str], Optional[str]]:
+    add_source_filename: bool = True,
+    enable_normalization: bool = True
+) -> Tuple[int, int, List[str], Optional[str]]:
     """
-    Extract data from a state object and save as CSV files.
+    Extract data from a state object to both direct and normalized CSV files.
     
     Args:
         state: State object containing the data
         key_name: Name of the attribute in state containing the data
-        output_folder_path: Path where CSV files will be saved
-        add_source_filename: Whether to add source_filename column to each CSV
+        output_folder_path: Base path where CSV folders will be created
+        add_source_filename: Whether to add source_filename column to CSVs
+        enable_normalization: Whether to create normalized tables
         
     Returns:
-        Tuple of (files_created, prompts_processed, error_message)
+        Tuple of (direct_files_created, normalized_files_created, prompts_processed, error_message)
     """
     # Get the data from state using the specified key
     data_dict = getattr(state, key_name, {})
     
     if not data_dict:
         logger.warning(f"No data found in state.{key_name}")
-        return 0, [], None
+        return 0, 0, [], None
     
-    return extract_to_csv(data_dict, output_folder_path, add_source_filename)
+    return extract_to_csv(
+        data_dict, output_folder_path, add_source_filename, enable_normalization
+    )

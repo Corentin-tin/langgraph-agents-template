@@ -21,6 +21,7 @@ class CFMinerConfiguration(TypedDict):
     # Database extraction parameters
     output_folder_path: Optional[str]
     key_name: Optional[str]
+    enable_normalization: Optional[bool]
 
 @dataclass
 class CFMinerState:

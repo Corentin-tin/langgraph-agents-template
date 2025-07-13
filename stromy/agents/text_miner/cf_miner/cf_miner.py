@@ -50,6 +50,7 @@ def invoke_graph(
     max_workers: int = 1,
     output_folder_path: Optional[str] = None,
     key_name: str = "extracts",
+    enable_normalization: bool = True,
 ) -> Dict[str, Any]:
     """
     Function to invoke the graph with specified parameters.
@@ -64,6 +65,7 @@ def invoke_graph(
         max_workers: Number of parallel workers for API calls (default: 1 for sequential)
         output_folder_path: Path where CSV files will be saved (default: None)
         key_name: Name of the state key containing extracts (default: "extracts")
+        enable_normalization: Whether to create normalized tables with foreign keys (default: True)
         
     Returns:
         Dictionary containing processing results
@@ -78,7 +80,8 @@ def invoke_graph(
             "prompt_folder": prompt_folder,
             "max_workers": max_workers,
             "output_folder_path": output_folder_path,
-            "key_name": key_name
+            "key_name": key_name,
+            "enable_normalization": enable_normalization
         }
     }
     
