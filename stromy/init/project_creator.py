@@ -26,21 +26,13 @@ def create_project_structure(
             output/
             prompts/
                 a_prompt/
-                    content/
-                        system.txt
-                        human.txt
-                    context/
-                        system.txt
-                        human.txt
-                    Schema.py
+                    system.txt
+                    human.txt
+                    response_format.py
                 b_prompt/
-                    content/
-                        system.txt
-                        human.txt
-                    context/
-                        system.txt
-                        human.txt
-                    Schema.py
+                    system.txt
+                    human.txt
+                    response_format.py
                 ...
             settings.yaml
     Args:
@@ -76,11 +68,11 @@ def create_project_structure(
     ]
     for i in range(number_of_prompts):
         prompt_letter = chr(97 + i)  # 97 is ASCII for 'a'
-        subfolders.append(str(Path('prompts') / f'{prompt_letter}_prompt' / 'content'))
-        subfolders.append(str(Path('prompts') / f'{prompt_letter}_prompt' / 'context'))
+        subfolders.append(str(Path('prompts') / f'{prompt_letter}_prompt'))
 
     files_to_create = [
-        ('settings.yaml', TEMPLATES_DIR / 'settings.yaml')
+        ('settings.yaml', TEMPLATES_DIR / 'settings.yaml'),
+        ('prompts_variables.json', TEMPLATES_DIR / 'prompts_variables.json')
     ]
 
     for i in range(number_of_prompts):
@@ -91,11 +83,9 @@ def create_project_structure(
         prompt_base = Path('prompts') / f'{prompt_letter}_prompt'
         
         files_to_create.extend([
-            (str(prompt_base / 'Schema.py'), template_base / 'Schema.py'),
-            (str(prompt_base / 'content' / 'system.txt'), template_base / 'content' / 'system.txt'),
-            (str(prompt_base / 'content' / 'human.txt'), template_base / 'content' / 'human.txt'),
-            (str(prompt_base / 'context' / 'system.txt'), template_base / 'context' / 'system.txt'),
-            (str(prompt_base / 'context' / 'human.txt'), template_base / 'context' / 'human.txt')
+            (str(prompt_base / 'response_format.py'), template_base / 'response_format.py'),
+            (str(prompt_base / 'system.txt'), template_base / 'system.txt'),
+            (str(prompt_base / 'human.txt'), template_base / 'human.txt')
         ])
 
     try:

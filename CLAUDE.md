@@ -44,10 +44,7 @@ stromy config --help
 
 ### LangGraph Agent Development
 ```bash
-# Navigate to agent directory
-cd agents/text_miner/
-
-# Run LangGraph development server
+# Run LangGraph development server (from project root)
 langgraph up
 
 # Build agent
@@ -55,6 +52,10 @@ langgraph build
 
 # Test agent configuration
 langgraph test
+
+# Development commands for specific agents
+cd stromy/agents/text_miner/
+python cf_miner.py  # Run agent directly
 ```
 
 ## Architecture Details
@@ -77,9 +78,11 @@ The CLI uses argparse with subcommands:
 - Supports OCR and recursive processing via `preload_docs()`
 
 ### Agent Integration
-- Agents are LangGraph workflows in `agents/` directory
-- `langgraph.json` configures graph definitions and dependencies
-- State management through typed dataclasses
+- Agents are LangGraph workflows in `stromy/agents/` directory
+- Root `langgraph.json` configures graph definitions and dependencies
+- State management through typed dataclasses in `utils/state.py`
+- Agent nodes defined in `utils/nodes.py`
+- Tools implemented in `utils/tools.py`
 - Configuration via TypedDict schemas
 
 ## Development Patterns
@@ -119,17 +122,33 @@ project_name/
 ├── output/                 # Final results
 ├── prompts/               # AI prompts and schemas
 │   ├── a_prompt/          # First prompt set
-│   │   ├── content/       # Main analysis prompts
-│   │   ├── context/       # Context enhancement prompts
-│   │   └── Schema.py      # Pydantic response schemas
+│   │   ├── system.txt     # System role definition
+│   │   ├── human.txt      # Human interaction prompt
+│   │   └── response_format.py # Pydantic response schemas
+│   ├── b_prompt/          # Additional prompt sets
+│   │   ├── system.txt     # System role definition
+│   │   ├── human.txt      # Human interaction prompt
+│   │   └── response_format.py # Pydantic response schemas
+├── prompts_variables.json  # Global prompt variables and context
 └── settings.yaml          # Project configuration
 ```
 
 **Agent Structure:**
 ```
-agents/agent_name/
-├── langgraph.json         # LangGraph configuration
+stromy/agents/agent_name/
 ├── agent_module.py        # Main agent implementation
 ├── utils/                 # Agent utilities
-└── pyproject.toml         # Agent dependencies
+│   ├── __init__.py
+│   ├── nodes.py           # Agent nodes
+│   ├── state.py           # State management
+│   └── tools.py           # Agent tools
+└── __init__.py
 ```
+
+## Resources and Documentation
+
+- You can use this folder `@docs/LangGraph/official-docs/` for official LangGraph documentation
+
+## Development Environment
+
+- For development we use a conda env named stromy_dev (stromy otherwise but first propose the stromy_dev env)
