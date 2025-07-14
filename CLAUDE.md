@@ -152,3 +152,5 @@ stromy/agents/agent_name/
 ## Development Environment
 
 - For development we use a conda env named stromy_dev (stromy otherwise but first propose the stromy_dev env)
+
+- Use `source ~/miniconda3/etc/profile.d/conda.sh && conda activate stromy_dev` to activate the development environment before running commands
