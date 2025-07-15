@@ -30,6 +30,12 @@ conda activate stromy
 ### 3. Install Development Dependencies
 
 ```bash
-# Basic installation (development mode)
+# Install with all optional dependencies (recommended)
+pip install -e .[full]
+
+# Or install specific feature sets
+pip install -e .[document-processing,config,langgraph]
+
+# Or basic installation (development mode)
 pip install -e .
 ```
