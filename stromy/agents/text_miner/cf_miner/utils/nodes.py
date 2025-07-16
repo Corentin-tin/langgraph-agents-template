@@ -1,47 +1,69 @@
+"""
+Agent-specific node functions for CF Miner.
+
+This module imports shared node functions and contains CF Miner-specific processing logic.
+"""
+
 import logging
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Dict, Any
 from .state import CFMinerState
-from stromy.utils.file_operations import list_files_by_extension
-from stromy.utils.prompt_loader import load_prompts_from_folder
+from stromy.agents.shared.nodes import (
+    initialize_files_list,
+    initialize_prompt_template,
+    extract_to_database
+)
 from stromy.utils.document_loading import load_document_with_metadata
-from stromy.utils.database_operations import extract_state_to_csv
 from langchain import chat_models
 
 logger = logging.getLogger(__name__)
 
 
-def initialize_files_list(state: CFMinerState, config: Dict[str, Any]) -> Dict[str, Any]:
-    """Initialize the list of files to process based on configuration."""
-    configuration = config.get("configurable", {})
-    folder_path = configuration.get("folder_path", "./")
-    recursive = configuration.get("recursive", False)
-    file_extensions = configuration.get("file_extensions")
+def process_single_file_prompt(model, filename, prompt_name, prompt):
+    """Process a single file with a single prompt - designed for parallel execution."""
+    logger.debug(f"Processing file '{filename}' with prompt '{prompt_name}'")
     
     try:
-        filenames = list_files_by_extension(folder_path, file_extensions, recursive)
-        logger.info(f"Successfully found {len(filenames)} files in {folder_path} (recursive={recursive})")
-        return {"filenames": filenames}
+        # Load document with metadata
+        document = load_document_with_metadata(filename)
+        
+        # Create structured output model
+        structured_model = model.with_structured_output(prompt.response_format)
+        
+        # Build template variables dynamically based on prompt keys
+        template_vars = {}
+        
+        # Handle page_content separately (always from document content)
+        if "page_content" in prompt.keys:
+            template_vars["page_content"] = document.page_content
+        
+        # Handle other variables with 3-tier fallback system
+        for key in prompt.keys:
+            if key != "page_content":  # Skip page_content as it's handled above
+                # 1. First try document metadata
+                if key in document.metadata and document.metadata[key]:
+                    template_vars[key] = document.metadata[key]
+                # 2. Fall back to prompt variables from prompts_variables.json
+                elif key in prompt.prompt_variables:
+                    template_vars[key] = prompt.prompt_variables[key]
+                    logger.debug(f"Using prompt variable for '{key}': {prompt.prompt_variables[key]}")
+                # 3. Final fallback to empty string
+                else:
+                    template_vars[key] = ""
+                    logger.debug(f"No value found for template variable '{key}', using empty string")
+        
+        # Format the prompt with the dynamically built variables
+        formatted_messages = prompt.prompt_template.format_messages(**template_vars)
+        
+        # Call the model with structured output
+        result = structured_model.invoke(formatted_messages)
+        
+        logger.debug(f"Successfully processed file '{filename}' with prompt '{prompt_name}'")
+        return (filename, prompt_name, result, None)
+        
     except Exception as e:
-        logger.error(f"Failed to list files in {folder_path}: {str(e)}")
-        return {"errors": [("file_listing", f"Failed to list files: {str(e)}")]}
-
-def initialize_prompt_template(state: CFMinerState, config: Dict[str, Any]) -> Dict[str, Any]:
-    """Initialize prompts by loading them from the specified folder."""
-    configuration = config.get("configurable", {})
-    prompt_folder = configuration.get("prompt_folder")
-    
-    if not prompt_folder:
-        logger.error("No prompt_folder specified in configuration")
-        return {"errors": [("configuration", "prompt_folder not specified")]}
-    
-    try:
-        prompts = load_prompts_from_folder(prompt_folder)
-        logger.info(f"Successfully loaded {len(prompts)} prompts from {prompt_folder}")
-        return {"prompts": prompts}
-    except Exception as e:
-        logger.error(f"Failed to load prompts from {prompt_folder}: {str(e)}")
-        return {"errors": [("prompt_loading", f"Failed to load prompts: {str(e)}")]}
+        logger.error(f"Failed to process file '{filename}' with prompt '{prompt_name}': {str(e)}")
+        return (filename, prompt_name, None, str(e))
 
 
 def extract_from_documents(state: CFMinerState, config: Dict[str, Any]) -> Dict[str, Any]:
@@ -132,87 +154,3 @@ def extract_from_documents(state: CFMinerState, config: Dict[str, Any]) -> Dict[
     except Exception as e:
         logger.error(f"Failed to initialize model or process documents: {str(e)}")
         return {"errors": [("extraction", f"Failed to extract from documents: {str(e)}")]}
-
-
-def process_single_file_prompt(model, filename, prompt_name, prompt):
-    """Process a single file with a single prompt - designed for parallel execution."""
-    logger.debug(f"Processing file '{filename}' with prompt '{prompt_name}'")
-    
-    try:
-        # Load document with metadata
-        document = load_document_with_metadata(filename)
-        
-        # Create structured output model
-        structured_model = model.with_structured_output(prompt.response_format)
-        
-        # Build template variables dynamically based on prompt keys
-        template_vars = {}
-        
-        # Handle page_content separately (always from document content)
-        if "page_content" in prompt.keys:
-            template_vars["page_content"] = document.page_content
-        
-        # Handle other variables with 3-tier fallback system
-        for key in prompt.keys:
-            if key != "page_content":  # Skip page_content as it's handled above
-                # 1. First try document metadata
-                if key in document.metadata and document.metadata[key]:
-                    template_vars[key] = document.metadata[key]
-                # 2. Fall back to prompt variables from prompts_variables.json
-                elif key in prompt.prompt_variables:
-                    template_vars[key] = prompt.prompt_variables[key]
-                    logger.debug(f"Using prompt variable for '{key}': {prompt.prompt_variables[key]}")
-                # 3. Final fallback to empty string
-                else:
-                    template_vars[key] = ""
-                    logger.debug(f"No value found for template variable '{key}', using empty string")
-        
-        # Format the prompt with the dynamically built variables
-        formatted_messages = prompt.prompt_template.format_messages(**template_vars)
-        
-        # Call the model with structured output
-        result = structured_model.invoke(formatted_messages)
-        
-        logger.debug(f"Successfully processed file '{filename}' with prompt '{prompt_name}'")
-        return (filename, prompt_name, result, None)
-        
-    except Exception as e:
-        logger.error(f"Failed to process file '{filename}' with prompt '{prompt_name}': {str(e)}")
-        return (filename, prompt_name, None, str(e))
-
-
-def extract_to_database(state: CFMinerState, config: Dict[str, Any]) -> Dict[str, Any]:
-    """Extract data from the state and save as both direct and normalized CSV files."""
-    configuration = config.get("configurable", {})
-    output_folder_path = configuration.get("output_folder_path", "./db")
-    key_name = configuration.get("key_name", "extracts")
-    enable_normalization = configuration.get("enable_normalization", True)
-    
-    # Use the enhanced utility function to extract data to both direct and normalized CSVs
-    direct_files_created, normalized_files_created, prompts_processed, error_message = extract_state_to_csv(
-        state=state,
-        key_name=key_name,
-        output_folder_path=output_folder_path,
-        add_source_filename=True,
-        enable_normalization=enable_normalization
-    )
-    
-    if error_message:
-        logger.error(f"Database extraction failed: {error_message}")
-        return {"errors": [("database_extraction", error_message)]}
-    
-    result = {
-        "database_extracts": {
-            "direct_files_created": direct_files_created,
-            "normalized_files_created": normalized_files_created,
-            "total_files_created": direct_files_created + normalized_files_created,
-            "prompts_processed": prompts_processed,
-            "output_folder": output_folder_path,
-            "normalization_enabled": enable_normalization
-        }
-    }
-    
-    logger.info(f"Successfully created {direct_files_created} direct and {normalized_files_created} normalized CSV files in {output_folder_path}")
-    return result
-
-

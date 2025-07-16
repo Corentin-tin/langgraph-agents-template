@@ -80,10 +80,16 @@ The CLI uses argparse with subcommands:
 ### Agent Integration
 - Agents are LangGraph workflows in `stromy/agents/` directory
 - Root `langgraph.json` configures graph definitions and dependencies
-- State management through typed dataclasses in `utils/state.py`
-- Agent nodes defined in `utils/nodes.py`
-- Tools implemented in `utils/tools.py`
-- Configuration via TypedDict schemas
+- **Shared Components**: Common functionality is available in `stromy/agents/shared/`
+  - `stromy/agents/shared/states/` - Base state classes and configuration mixins
+  - `stromy/agents/shared/nodes/` - Common node functions (initialization, extraction, processing)
+  - `stromy/agents/shared/tools/` - Shared tool implementations
+  - `stromy/agents/shared/templates/` - Agent templates for creating new agents
+- **Agent-Specific**: Each agent has its own `utils/` directory for customizations
+- State management through typed dataclasses inheriting from shared base classes
+- Agent nodes can import shared functions or define custom ones
+- Tools implemented in agent-specific `utils/tools.py`
+- Configuration via TypedDict schemas extending shared base configurations
 
 ## Development Patterns
 
@@ -101,6 +107,19 @@ The CLI uses argparse with subcommands:
 - Templates in `stromy/init/templates/`
 - Dynamic prompt generation based on `number_of_prompts`
 - Alphabetic naming (a_prompt, b_prompt, etc.)
+
+### Agent Development Patterns
+- **Inherit from Shared Components**: Use `StandardAgentState` and `StandardAgentConfiguration` as base classes
+- **Reuse Common Nodes**: Import shared node functions from `stromy.agents.shared.nodes`
+- **Extend When Needed**: Add agent-specific state fields, configuration parameters, and custom nodes
+- **Use Agent Templates**: Copy and modify the template in `stromy/agents/shared/templates/new_agent_template/`
+- **Common Node Functions Available**:
+  - `initialize_files_list` - Initialize file list from configuration
+  - `initialize_prompt_template` - Load prompts from folder
+  - `extract_to_database` - Save results to CSV files
+- **Agent-Specific Functions** (example in CF Miner):
+  - `extract_from_documents` - Process documents with LLM (CF Miner specific)
+  - `process_single_file_prompt` - Process single file-prompt combination (CF Miner specific)
 
 ## Important Notes
 
@@ -135,14 +154,25 @@ project_name/
 
 **Agent Structure:**
 ```
-stromy/agents/agent_name/
-├── agent_module.py        # Main agent implementation
-├── utils/                 # Agent utilities
-│   ├── __init__.py
-│   ├── nodes.py           # Agent nodes
-│   ├── state.py           # State management
-│   └── tools.py           # Agent tools
-└── __init__.py
+stromy/agents/
+├── shared/                 # Shared components across agents
+│   ├── states/            # Base state classes and mixins
+│   │   ├── base.py        # BaseAgentState, ExtractionMixin, DatabaseMixin
+│   │   └── configurations.py # Base configuration classes
+│   ├── nodes/             # Common node functions
+│   │   ├── initialization.py # initialize_files_list, initialize_prompt_template
+│   │   └── extraction.py  # extract_to_database
+│   ├── tools/             # Shared tool implementations
+│   └── templates/         # Agent templates for creating new agents
+│       └── new_agent_template/ # Template structure
+└── agent_name/            # Specific agent implementation
+    ├── agent_module.py    # Main agent implementation
+    ├── utils/             # Agent utilities
+    │   ├── __init__.py
+    │   ├── nodes.py       # Agent nodes (imports shared + custom)
+    │   ├── state.py       # State management (inherits from shared)
+    │   └── tools.py       # Agent tools
+    └── __init__.py
 ```
 
 ## Resources and Documentation

@@ -6,29 +6,13 @@ from dataclasses import dataclass, field
 from pydantic import BaseModel
 
 from stromy.utils.prompt_loader import Prompt
+from stromy.agents.shared.states import StandardAgentState, StandardAgentConfiguration
 
-class CFMinerConfiguration(TypedDict):
+class CFMinerConfiguration(StandardAgentConfiguration):
     """Configurable parameters for the context free extractor agent."""
-    # The folder path (to the files to be processed)
-    folder_path: str
-    recursive: bool
-    file_extensions: Optional[List[str]]
-    # Prompt and response_format template
-    prompt_folder: str
-    # The model
-    model: str
-    model_temperature: float
-    # Database extraction parameters
-    output_folder_path: Optional[str]
-    key_name: Optional[str]
-    enable_normalization: Optional[bool]
+    pass
 
 @dataclass
-class CFMinerState:
-    """Input state for the agent."""
-    filenames: List[str] = field(default_factory=list)
-    prompts: Dict[str, Prompt] = field(default_factory=dict)
-    results: List[BaseModel] = field(default_factory=list)
-    errors: List[Tuple[str, str]] = field(default_factory=list)
-    extracts: Dict[str, Dict[str, Any]] = field(default_factory=dict)
-    database_extracts: Dict[str, Any] = field(default_factory=dict)
+class CFMinerState(StandardAgentState):
+    """Input state for the CF Miner agent."""
+    pass
