@@ -53,6 +53,37 @@ def detect_list_columns(df: pd.DataFrame) -> List[str]:
     return list_columns
 
 
+def detect_dict_columns(df: pd.DataFrame) -> List[str]:
+    """
+    Detect columns in a DataFrame that contain dictionary values.
+    
+    Args:
+        df: DataFrame to analyze
+        
+    Returns:
+        List of column names that contain dict values
+    """
+    dict_columns = []
+    
+    for col in df.columns:
+        # Skip if column is empty
+        if df[col].isna().all():
+            continue
+            
+        # Get first non-null value for type checking
+        first_valid_idx = df[col].first_valid_index()
+        if first_valid_idx is None:
+            continue
+            
+        sample_value = df[col].iloc[first_valid_idx]
+        
+        # Check if the value is a dictionary
+        if isinstance(sample_value, dict):
+            dict_columns.append(col)
+    
+    return dict_columns
+
+
 def normalize_column(
     df: pd.DataFrame, 
     column_name: str, 
@@ -121,12 +152,72 @@ def normalize_column(
     return updated_main_df, normalized_df, normalized_table_name
 
 
+def normalize_dict_column(
+    df: pd.DataFrame, 
+    column_name: str
+) -> pd.DataFrame:
+    """
+    Normalize a dict column by flattening dictionary keys into separate columns.
+    
+    Args:
+        df: DataFrame containing the dict column
+        column_name: Name of the column to normalize
+        
+    Returns:
+        Updated DataFrame with dict column flattened
+    """
+    # Create a copy to avoid modifying the original
+    result_df = df.copy()
+    
+    # Collect all possible keys from all dictionaries in the column
+    all_keys = set()
+    for _, row in df.iterrows():
+        dict_value = row[column_name]
+        
+        # Handle null/empty values
+        try:
+            if pd.isna(dict_value):
+                continue
+        except (ValueError, TypeError):
+            if dict_value is None:
+                continue
+        
+        if isinstance(dict_value, dict):
+            all_keys.update(dict_value.keys())
+    
+    # Create new columns for each dictionary key
+    for key in sorted(all_keys):  # Sort for consistent column ordering
+        new_column_name = f"{column_name}_{key}"
+        result_df[new_column_name] = None
+        
+        # Fill values for each row
+        for idx, row in df.iterrows():
+            dict_value = row[column_name]
+            
+            # Handle null/empty values
+            try:
+                if pd.isna(dict_value):
+                    continue
+            except (ValueError, TypeError):
+                if dict_value is None:
+                    continue
+            
+            if isinstance(dict_value, dict) and key in dict_value:
+                result_df.at[idx, new_column_name] = dict_value[key]
+    
+    # Remove the original dict column
+    result_df = result_df.drop(columns=[column_name])
+    
+    return result_df
+
+
 def recursively_normalize_dataframe(
     df: pd.DataFrame, 
     table_name: str
 ) -> Dict[str, pd.DataFrame]:
     """
-    Recursively normalize a DataFrame by extracting all list columns into separate tables.
+    Recursively normalize a DataFrame by extracting all list columns into separate tables
+    and flattening all dict columns into individual columns.
     
     Args:
         df: DataFrame to normalize
@@ -146,16 +237,22 @@ def recursively_normalize_dataframe(
     while tables_to_process:
         current_df, current_table_name = tables_to_process.pop(0)
         
-        # Detect list columns in current table
+        # Detect list and dict columns in current table
         list_columns = detect_list_columns(current_df)
+        dict_columns = detect_dict_columns(current_df)
         
-        if not list_columns:
-            # No more list columns, add to final tables
+        if not list_columns and not dict_columns:
+            # No more list or dict columns, add to final tables
             all_tables[current_table_name] = current_df
         else:
-            # Process each list column
+            # Start with current DataFrame
             working_df = current_df.copy()
             
+            # First, process dict columns (flatten them into the same table)
+            for dict_col in dict_columns:
+                working_df = normalize_dict_column(working_df, dict_col)
+            
+            # Then, process list columns (extract into separate tables)
             for list_col in list_columns:
                 # Normalize this column
                 working_df, normalized_df, normalized_table_name = normalize_column(
@@ -166,8 +263,13 @@ def recursively_normalize_dataframe(
                 if not normalized_df.empty:
                     tables_to_process.append((normalized_df, normalized_table_name))
             
-            # Add the main table (now without list columns) to final tables
-            all_tables[current_table_name] = working_df
+            # Add the main table to processing queue to check for newly created
+            # nested structures in the flattened dict columns
+            if dict_columns:
+                tables_to_process.append((working_df, current_table_name))
+            else:
+                # Add the main table (now without list columns) to final tables
+                all_tables[current_table_name] = working_df
     
     return all_tables
 
