@@ -43,14 +43,20 @@ def _load_response_format_from_file(response_format_path: Path) -> Optional[Base
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         
-        # Find the first BaseModel subclass in the module
+        # Find all BaseModel subclasses in the module and return the last one
+        base_models = []
         for attr_name in dir(module):
             attr = getattr(module, attr_name)
             if (isinstance(attr, type) and 
                 issubclass(attr, BaseModel) and 
                 attr != BaseModel):
-                logger.info(f"Found response format class: {attr_name}")
-                return attr
+                base_models.append((attr_name, attr))
+        
+        if base_models:
+            # Return the last BaseModel found (typically the main schema)
+            last_name, last_class = base_models[-1]
+            logger.info(f"Found {len(base_models)} BaseModel classes, using last one: {last_name}")
+            return last_class
                 
         logger.warning(f"No BaseModel subclass found in {response_format_path}")
         return None
