@@ -73,11 +73,13 @@ def extract_from_documents(state: CFMinerState, config: Dict[str, Any]) -> Dict[
     temperature = configuration.get("model_temperature", 0)
     max_workers = configuration.get("max_workers", 1)
     
-    if not state.filenames:
+    filenames = state.get("filenames", [])
+    if not filenames:
         logger.warning("No filenames found in state")
         return {"extracts": {}}
     
-    if not state.prompts:
+    prompts = state.get("prompts", {})
+    if not prompts:
         logger.warning("No prompts found in state")
         return {"extracts": {}}
     
@@ -87,17 +89,17 @@ def extract_from_documents(state: CFMinerState, config: Dict[str, Any]) -> Dict[
         logger.info(f"Initialized model: {model_name} with temperature {temperature}")
         
         if max_workers == 1:
-            logger.info(f"Processing {len(state.filenames)} files with {len(state.prompts)} prompts sequentially")
+            logger.info(f"Processing {len(filenames)} files with {len(prompts)} prompts sequentially")
             # Sequential processing using the same function as parallel processing
             extracts = {}
             
             # Process each file
-            for filename in state.filenames:
+            for filename in filenames:
                 logger.info(f"Processing file: {filename}")
                 file_extracts = {}
                 
                 # Process each prompt using the same function as parallel processing
-                for prompt_name, prompt in state.prompts.items():
+                for prompt_name, prompt in prompts.items():
                     _, _, result, error = process_single_file_prompt(
                         model, filename, prompt_name, prompt
                     )
@@ -112,14 +114,14 @@ def extract_from_documents(state: CFMinerState, config: Dict[str, Any]) -> Dict[
                 extracts[filename] = file_extracts
         else:
             # Parallel processing
-            logger.info(f"Processing {len(state.filenames)} files with {len(state.prompts)} prompts using {max_workers} parallel workers")
+            logger.info(f"Processing {len(filenames)} files with {len(prompts)} prompts using {max_workers} parallel workers")
             
             extracts = {}
             
             # Create a list of all file-prompt combinations for parallel processing
             tasks = []
-            for filename in state.filenames:
-                for prompt_name, prompt in state.prompts.items():
+            for filename in filenames:
+                for prompt_name, prompt in prompts.items():
                     tasks.append((model, filename, prompt_name, prompt))
             
             logger.info(f"Created {len(tasks)} tasks for parallel processing")
@@ -148,7 +150,7 @@ def extract_from_documents(state: CFMinerState, config: Dict[str, Any]) -> Dict[
                         extracts[filename][prompt_name] = result
                         logger.debug(f"Task completed successfully for file '{filename}' with prompt '{prompt_name}'")
         
-        logger.info(f"Successfully processed {len(extracts)} files with {len(state.prompts)} prompts each")
+        logger.info(f"Successfully processed {len(extracts)} files with {len(prompts)} prompts each")
         return {"extracts": extracts}
         
     except Exception as e:

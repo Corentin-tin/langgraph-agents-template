@@ -29,7 +29,7 @@ class ExtractionConfiguration(TypedDict):
 
 class DatabaseConfiguration(TypedDict):
     """Configuration mixin for database operations."""
-    output_folder_path: Optional[str]
+    output_folder: Optional[str]
     key_name: Optional[str]
     enable_normalization: Optional[bool]
 

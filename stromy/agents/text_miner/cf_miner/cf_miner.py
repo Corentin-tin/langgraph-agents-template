@@ -7,7 +7,6 @@ following a structured specification.
 import logging
 
 from typing import Any, Dict, List, Optional
-from pydantic import BaseModel
 from langgraph.graph import StateGraph, END
 
 from .utils.state import (
@@ -48,7 +47,7 @@ def invoke_graph(
     model: str = "gpt-4.1-nano",
     model_temperature: float = 0,
     max_workers: int = 1,
-    output_folder_path: Optional[str] = None,
+    output_folder: Optional[str] = None,
     key_name: str = "extracts",
     enable_normalization: bool = True,
 ) -> Dict[str, Any]:
@@ -63,7 +62,7 @@ def invoke_graph(
         model: Model to use for processing
         model_temperature: Temperature for the LLM (0-1)
         max_workers: Number of parallel workers for API calls (default: 1 for sequential)
-        output_folder_path: Path where CSV files will be saved (default: None)
+        output_folder: Path where CSV files will be saved (default: None)
         key_name: Name of the state key containing extracts (default: "extracts")
         enable_normalization: Whether to create normalized tables with foreign keys (default: True)
         
@@ -79,7 +78,7 @@ def invoke_graph(
             "model_temperature": model_temperature,
             "prompt_folder": prompt_folder,
             "max_workers": max_workers,
-            "output_folder_path": output_folder_path,
+            "output_folder": output_folder,
             "key_name": key_name,
             "enable_normalization": enable_normalization
         }
