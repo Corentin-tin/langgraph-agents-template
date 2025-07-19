@@ -32,8 +32,3 @@ class DatabaseConfiguration(TypedDict):
     output_folder: Optional[str]
     key_name: Optional[str]
     enable_normalization: Optional[bool]
-
-
-class StandardAgentConfiguration(BaseAgentConfiguration, ExtractionConfiguration, DatabaseConfiguration):
-    """Standard configuration combining all common configurations."""
-    pass

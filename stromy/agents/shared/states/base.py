@@ -27,8 +27,3 @@ class ExtractionMixin(TypedDict):
 class DatabaseMixin(TypedDict):
     """Mixin for agents that perform database operations."""
     database_extracts: Dict[str, Any]
-
-
-class StandardAgentState(BaseAgentState, ExtractionMixin, DatabaseMixin):
-    """Standard state class combining all common mixins."""
-    pass
