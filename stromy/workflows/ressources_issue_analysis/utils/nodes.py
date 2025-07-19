@@ -8,8 +8,8 @@ logger = logging.getLogger(__name__)
 
 def load_settings_node(state: ResourcesIssueAnalysisState, config: Dict[str, Any]) -> ResourcesIssueAnalysisState:
     """Load configuration from the settings YAML file."""
-    logger.info(f"load_settings_node called with config type: {type(config)}")
-    logger.info(f"config value: {config}")
+    logger.debug(f"load_settings_node called with config type: {type(config)}")
+    logger.debug(f"config value: {config}")
     
     try:
         # Extract settings path from configuration
@@ -23,11 +23,11 @@ def load_settings_node(state: ResourcesIssueAnalysisState, config: Dict[str, Any
         # Load the full configuration from the YAML file
         logger.info(f"Loading configuration from: {settings_path}")
         full_config = load_configuration_from_yaml(settings_path)
-        logger.info(f"Configuration loaded successfully: {full_config}")
+        logger.debug(f"Configuration loaded successfully: {full_config}")
         
         # Store configuration in state
         state["config"] = full_config
-        logger.info("Configuration stored in state")
+        logger.info("Configuration loaded and stored in state")
         
     except Exception as e:
         error_msg = f"Error loading settings from {settings_path or 'unknown'}: {str(e)}"
@@ -40,8 +40,8 @@ def load_settings_node(state: ResourcesIssueAnalysisState, config: Dict[str, Any
 
 def run_cf_miner_agent(state: ResourcesIssueAnalysisState, config: Dict[str, Any]) -> ResourcesIssueAnalysisState:
     """Run the CF Miner agent with configuration from project settings."""
-    logger.info(f"run_cf_miner_agent called with config type: {type(config)}")
-    logger.info(f"State config: {state.get('config')}")
+    logger.debug(f"run_cf_miner_agent called with config type: {type(config)}")
+    logger.debug(f"State config: {state.get('config')}")
     
     try:
         # Check if configuration is loaded
@@ -69,11 +69,13 @@ def run_cf_miner_agent(state: ResourcesIssueAnalysisState, config: Dict[str, Any
         }
         
         # Run the CF Miner agent
+        logger.info("Starting CF Miner agent execution")
         results = cf_miner.invoke({}, config=cf_miner_config)
         
         # Update state with results
         state["cf_miner_results"] = results
         state.setdefault("completed_agents", []).append("cf_miner")
+        logger.info("CF Miner agent completed successfully")
         
     except Exception as e:
         error_msg = f"Error running CF Miner agent: {str(e)}"

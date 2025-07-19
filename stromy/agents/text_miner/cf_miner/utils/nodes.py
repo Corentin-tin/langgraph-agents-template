@@ -85,11 +85,12 @@ def extract_from_documents(state: CFMinerState, config: Dict[str, Any]) -> Dict[
     
     try:
         # Initialize the model
+        logger.info(f"Initializing model: {model_name} (temperature={temperature})")
         model = chat_models.init_chat_model(f"openai:{model_name}", temperature=temperature)
-        logger.info(f"Initialized model: {model_name} with temperature {temperature}")
+        logger.debug(f"Model initialized successfully: {model_name}")
         
         if max_workers == 1:
-            logger.info(f"Processing {len(filenames)} files with {len(prompts)} prompts sequentially")
+            logger.info(f"Starting sequential processing: {len(filenames)} files with {len(prompts)} prompts")
             # Sequential processing using the same function as parallel processing
             extracts = {}
             
@@ -114,7 +115,7 @@ def extract_from_documents(state: CFMinerState, config: Dict[str, Any]) -> Dict[
                 extracts[filename] = file_extracts
         else:
             # Parallel processing
-            logger.info(f"Processing {len(filenames)} files with {len(prompts)} prompts using {max_workers} parallel workers")
+            logger.info(f"Starting parallel processing: {len(filenames)} files with {len(prompts)} prompts using {max_workers} workers")
             
             extracts = {}
             
@@ -124,7 +125,7 @@ def extract_from_documents(state: CFMinerState, config: Dict[str, Any]) -> Dict[
                 for prompt_name, prompt in prompts.items():
                     tasks.append((model, filename, prompt_name, prompt))
             
-            logger.info(f"Created {len(tasks)} tasks for parallel processing")
+            logger.debug(f"Created {len(tasks)} tasks for parallel execution")
             
             # Process tasks in parallel using ThreadPoolExecutor
             with ThreadPoolExecutor(max_workers=max_workers) as executor:
@@ -150,9 +151,11 @@ def extract_from_documents(state: CFMinerState, config: Dict[str, Any]) -> Dict[
                         extracts[filename][prompt_name] = result
                         logger.debug(f"Task completed successfully for file '{filename}' with prompt '{prompt_name}'")
         
-        logger.info(f"Successfully processed {len(extracts)} files with {len(prompts)} prompts each")
+        success_count = sum(1 for file_extracts in extracts.values() for result in file_extracts.values() if result is not None)
+        total_expected = len(extracts) * len(prompts)
+        logger.info(f"Document processing completed: {success_count}/{total_expected} successful extractions from {len(extracts)} files")
         return {"extracts": extracts}
         
     except Exception as e:
-        logger.error(f"Failed to initialize model or process documents: {str(e)}")
+        logger.error(f"Document processing failed: {str(e)}")
         return {"errors": [("extraction", f"Failed to extract from documents: {str(e)}")]}

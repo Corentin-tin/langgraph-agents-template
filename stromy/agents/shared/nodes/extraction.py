@@ -18,6 +18,8 @@ def extract_to_database(state: Any, config: Dict[str, Any]) -> Dict[str, Any]:
     key_name = configuration.get("key_name", "extracts")
     enable_normalization = configuration.get("enable_normalization", True)
     
+    logger.info(f"Starting database extraction to: {output_folder} (normalization={'enabled' if enable_normalization else 'disabled'})")
+    
     # Use the enhanced utility function to extract data to both direct and normalized CSVs
     direct_files_created, normalized_files_created, prompts_processed, error_message = extract_state_to_csv(
         state=state,
@@ -42,5 +44,6 @@ def extract_to_database(state: Any, config: Dict[str, Any]) -> Dict[str, Any]:
         }
     }
     
-    logger.info(f"Successfully created {direct_files_created} direct and {normalized_files_created} normalized CSV files in {output_folder}")
+    total_files = direct_files_created + normalized_files_created
+    logger.info(f"Database extraction completed: {total_files} files created ({prompts_processed} prompts processed)")
     return result
