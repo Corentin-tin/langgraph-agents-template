@@ -21,7 +21,7 @@ class BaseAgentState(TypedDict):
 class ExtractionMixin(TypedDict):
     """Mixin for agents that perform extraction operations."""
     results: Annotated[List[BaseModel], add]
-    extracts: Annotated[Dict[str, Dict[str, Any]], add]
+    extracts: Dict[str, Dict[str, Any]]
 
 
 class DatabaseMixin(TypedDict):
