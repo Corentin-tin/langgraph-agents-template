@@ -7,18 +7,18 @@ from stromy.agents.text_miner.cf_miner.utils.state import CFMinerConfiguration
 
 logger = logging.getLogger(__name__)
 
-class ResourcesIssueAnalysisConfiguration(TypedDict):
-    """Configuration for the resources issue analysis workflow."""
+class IssueAnalysisConfiguration(TypedDict):
+    """Configuration for the issue analysis workflow."""
     settings_path: str
 
 
-class FullConfiguration(ResourcesIssueAnalysisConfiguration, CFMinerConfiguration):
+class FullConfiguration(IssueAnalysisConfiguration, CFMinerConfiguration):
     """Full configuration loaded from YAML settings file."""
     pass
 
 
-class ResourcesIssueAnalysisState(TypedDict):
-    """State for the resources issue analysis workflow."""
+class IssueAnalysisState(TypedDict):
+    """State for the issue analysis workflow."""
     # Configuration loaded from YAML
     config: Optional[FullConfiguration]
     

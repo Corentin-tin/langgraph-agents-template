@@ -1,12 +1,12 @@
 import logging
 from typing import Dict, Any
-from .state import ResourcesIssueAnalysisState, load_configuration_from_yaml
+from .state import IssueAnalysisState, load_configuration_from_yaml
 from stromy.agents.text_miner.cf_miner.cf_miner import cf_miner
 
 logger = logging.getLogger(__name__)
 
 
-def load_settings_node(state: ResourcesIssueAnalysisState, config: Dict[str, Any]) -> ResourcesIssueAnalysisState:
+def load_settings_node(state: IssueAnalysisState, config: Dict[str, Any]) -> IssueAnalysisState:
     """Load configuration from the settings YAML file."""
     logger.debug(f"load_settings_node called with config type: {type(config)}")
     logger.debug(f"config value: {config}")
@@ -38,7 +38,7 @@ def load_settings_node(state: ResourcesIssueAnalysisState, config: Dict[str, Any
     return state
 
 
-def run_cf_miner_agent(state: ResourcesIssueAnalysisState, config: Dict[str, Any]) -> ResourcesIssueAnalysisState:
+def run_cf_miner_agent(state: IssueAnalysisState, config: Dict[str, Any]) -> IssueAnalysisState:
     """Run the CF Miner agent with configuration from project settings."""
     logger.debug(f"run_cf_miner_agent called with config type: {type(config)}")
     logger.debug(f"State config: {state.get('config')}")
