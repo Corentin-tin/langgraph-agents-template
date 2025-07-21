@@ -72,7 +72,6 @@ def create_project_structure(
 
     files_to_create = [
         ('settings.yaml', TEMPLATES_DIR / 'settings.yaml'),
-        ('prompts_variables.json', TEMPLATES_DIR / 'prompts_variables.json')
     ]
 
     for i in range(number_of_prompts):

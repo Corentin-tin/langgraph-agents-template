@@ -42,8 +42,21 @@ def initialize_prompt_template(state: Any, config: Dict[str, Any]) -> Dict[str, 
     
     logger.info(f"Loading prompts from: {prompt_folder}")
     
+    # Get template variables from config
+    template_variables = configuration.get("template_variables", {})
+    
+    # Create minimal settings config for the prompt loader
+    settings_config = None
+    if template_variables:
+        settings_config = {
+            "prompts": {
+                "template_variables": template_variables
+            }
+        }
+        logger.debug(f"Using template variables from config: {list(template_variables.keys())}")
+    
     try:
-        prompts = load_prompts_from_folder(prompt_folder)
+        prompts = load_prompts_from_folder(prompt_folder, settings_config)
         prompt_names = list(prompts.keys())
         logger.info(f"Prompt loading completed: {len(prompts)} prompts loaded")
         logger.debug(f"Loaded prompts: {prompt_names}")

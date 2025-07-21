@@ -46,6 +46,8 @@ def load_configuration_from_yaml(settings_file: str) -> FullConfiguration:
         model_params = models.get('model_parameters', {})
         agents = settings.get('agents', {})
         cf_miner_config = agents.get('cf_miner', {})
+        prompts_config = settings.get('prompts', {})
+        template_variables = prompts_config.get('template_variables', {})
         
         # Log key configuration values
         logger.debug(f"Parsed configuration - model: {models.get('model_name', 'gpt-4')}, "
@@ -58,6 +60,7 @@ def load_configuration_from_yaml(settings_file: str) -> FullConfiguration:
             recursive=folders.get('recursive_load', True),
             file_extensions=cf_miner_config.get('file_extensions'),
             prompt_folder=folders.get('prompt_folder', ''),
+            template_variables=template_variables,
             model=models.get('model_name', 'gpt-4'),
             model_temperature=model_params.get('temperature', 0.0),
             

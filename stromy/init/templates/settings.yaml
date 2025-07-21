@@ -29,10 +29,19 @@ prompts:
   # Default industry/domain of interest
   industry_of_interest: "technology"
   
-  # Template variables that will be replaced
+  # Template variables that will be replaced in prompt templates
+  # These variables can be referenced in your prompt files using {variable_name}
   template_variables:
+    # Project context variables
+    industry_of_interest: "Technology"
+    company_name: "Your Company"
+    region: "Global"
+    
+    # Analysis context variables  
     context_summary: "Initial context summary"
     context_entities: []
+    
+    # Document metadata variables
     authors: "Unknown"
     title: "Untitled"
     page_content: "Content will be loaded here"

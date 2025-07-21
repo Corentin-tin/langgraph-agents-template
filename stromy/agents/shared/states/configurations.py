@@ -4,7 +4,7 @@ Base configuration classes for Stromy agents.
 This module provides base configuration TypedDict classes that can be extended by agents.
 """
 
-from typing import List, Optional, TypedDict
+from typing import List, Optional, TypedDict, Dict, Any
 
 
 class BaseAgentConfiguration(TypedDict):
@@ -16,6 +16,7 @@ class BaseAgentConfiguration(TypedDict):
     
     # Prompt parameters
     prompt_folder: str
+    template_variables: Optional[Dict[str, Any]]  # Template variables from settings.yaml
     
     # Model parameters
     model: str
