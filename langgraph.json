@@ -1,7 +1,8 @@
 {
   "dependencies": ["."],
   "graphs": {
-    "cf_miner": "stromy.agents.text_miner.cf_miner.cf_miner:cf_miner"
+    "cf_miner": "stromy.agents.text_miner.cf_miner.cf_miner:cf_miner",
+    "issue_analysis": "stromy.workflows.issue_analysis.issue_analysis:issue_analysis_workflow"
   },
   "env": ".env",
   "image_distro": "wolfi"

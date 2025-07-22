@@ -276,7 +276,7 @@ def recursively_normalize_dataframe(
 
 def extract_to_csv(
     data_dict: Dict[str, Dict[str, Any]], 
-    output_folder_path: str,
+    output_folder: str,
     add_source_filename: bool = True,
     enable_normalization: bool = True
 ) -> Tuple[int, int, List[str], Optional[str]]:
@@ -285,7 +285,7 @@ def extract_to_csv(
     
     Args:
         data_dict: Dictionary with structure {filename: {prompt_name: data, ...}, ...}
-        output_folder_path: Base path where CSV folders will be created
+        output_folder: Base path where CSV folders will be created
         add_source_filename: Whether to add source_filename column to CSVs
         enable_normalization: Whether to create normalized tables
         
@@ -298,11 +298,11 @@ def extract_to_csv(
     
     try:
         # Create base output directory
-        os.makedirs(output_folder_path, exist_ok=True)
+        os.makedirs(output_folder, exist_ok=True)
         
         # Create subdirectories
-        direct_folder = os.path.join(output_folder_path, "direct_extracts_tables")
-        normalized_folder = os.path.join(output_folder_path, "normalised_extracts_tables")
+        direct_folder = os.path.join(output_folder, "direct_extracts_tables")
+        normalized_folder = os.path.join(output_folder, "normalised_extracts_tables")
         
         os.makedirs(direct_folder, exist_ok=True)
         if enable_normalization:
@@ -391,7 +391,7 @@ def extract_to_csv(
 def extract_state_to_csv(
     state: Any,
     key_name: str,
-    output_folder_path: str,
+    output_folder: str,
     add_source_filename: bool = True,
     enable_normalization: bool = True
 ) -> Tuple[int, int, List[str], Optional[str]]:
@@ -401,20 +401,20 @@ def extract_state_to_csv(
     Args:
         state: State object containing the data
         key_name: Name of the attribute in state containing the data
-        output_folder_path: Base path where CSV folders will be created
+        output_folder: Base path where CSV folders will be created
         add_source_filename: Whether to add source_filename column to CSVs
         enable_normalization: Whether to create normalized tables
         
     Returns:
         Tuple of (direct_files_created, normalized_files_created, prompts_processed, error_message)
     """
-    # Get the data from state using the specified key
-    data_dict = getattr(state, key_name, {})
+    # Get the data from state using TypedDict access pattern
+    data_dict = state.get(key_name, {})
     
     if not data_dict:
         logger.warning(f"No data found in state.{key_name}")
         return 0, 0, [], None
     
     return extract_to_csv(
-        data_dict, output_folder_path, add_source_filename, enable_normalization
+        data_dict, output_folder, add_source_filename, enable_normalization
     )

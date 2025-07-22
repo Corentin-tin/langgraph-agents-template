@@ -14,15 +14,17 @@ logger = logging.getLogger(__name__)
 def extract_to_database(state: Any, config: Dict[str, Any]) -> Dict[str, Any]:
     """Extract data from the state and save as both direct and normalized CSV files."""
     configuration = config.get("configurable", {})
-    output_folder_path = configuration.get("output_folder_path", "./db")
+    output_folder = configuration.get("output_folder", "./db")
     key_name = configuration.get("key_name", "extracts")
     enable_normalization = configuration.get("enable_normalization", True)
+    
+    logger.info(f"Starting database extraction to: {output_folder} (normalization={'enabled' if enable_normalization else 'disabled'})")
     
     # Use the enhanced utility function to extract data to both direct and normalized CSVs
     direct_files_created, normalized_files_created, prompts_processed, error_message = extract_state_to_csv(
         state=state,
         key_name=key_name,
-        output_folder_path=output_folder_path,
+        output_folder=output_folder,
         add_source_filename=True,
         enable_normalization=enable_normalization
     )
@@ -37,10 +39,11 @@ def extract_to_database(state: Any, config: Dict[str, Any]) -> Dict[str, Any]:
             "normalized_files_created": normalized_files_created,
             "total_files_created": direct_files_created + normalized_files_created,
             "prompts_processed": prompts_processed,
-            "output_folder": output_folder_path,
+            "output_folder": output_folder,
             "normalization_enabled": enable_normalization
         }
     }
     
-    logger.info(f"Successfully created {direct_files_created} direct and {normalized_files_created} normalized CSV files in {output_folder_path}")
+    total_files = direct_files_created + normalized_files_created
+    logger.info(f"Database extraction completed: {total_files} files created ({prompts_processed} prompts processed)")
     return result

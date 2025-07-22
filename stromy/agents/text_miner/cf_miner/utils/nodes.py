@@ -32,6 +32,7 @@ def process_single_file_prompt(model, filename, prompt_name, prompt):
         
         # Build template variables dynamically based on prompt keys
         template_vars = {}
+        missing_variables = []
         
         # Handle page_content separately (always from document content)
         if "page_content" in prompt.keys:
@@ -43,27 +44,35 @@ def process_single_file_prompt(model, filename, prompt_name, prompt):
                 # 1. First try document metadata
                 if key in document.metadata and document.metadata[key]:
                     template_vars[key] = document.metadata[key]
-                # 2. Fall back to prompt variables from prompts_variables.json
+                # 2. Fall back to template variables from settings.yaml
                 elif key in prompt.prompt_variables:
                     template_vars[key] = prompt.prompt_variables[key]
-                    logger.debug(f"Using prompt variable for '{key}': {prompt.prompt_variables[key]}")
+                    logger.debug(f"Using template variable for '{key}': {prompt.prompt_variables[key]}")
                 # 3. Final fallback to empty string
                 else:
                     template_vars[key] = ""
-                    logger.debug(f"No value found for template variable '{key}', using empty string")
+                    missing_variables.append(key)
+                    logger.warning(f"Template variable '{key}' not found in document metadata or template variables for file '{filename}' with prompt '{prompt_name}', using empty string")
+        
+        # Log a summary warning if any variables were missing
+        if missing_variables:
+            logger.warning(f"Prompt template not fully filled for file '{filename}' with prompt '{prompt_name}': missing variables {missing_variables}")
         
         # Format the prompt with the dynamically built variables
         formatted_messages = prompt.prompt_template.format_messages(**template_vars)
+
+        # Log the formatted messages for debugging
+        logger.debug(f"Formatted messages for prompt '{prompt_name}': {formatted_messages}")
         
         # Call the model with structured output
         result = structured_model.invoke(formatted_messages)
         
         logger.debug(f"Successfully processed file '{filename}' with prompt '{prompt_name}'")
-        return (filename, prompt_name, result, None)
+        return (filename, prompt_name, result, None, missing_variables)
         
     except Exception as e:
         logger.error(f"Failed to process file '{filename}' with prompt '{prompt_name}': {str(e)}")
-        return (filename, prompt_name, None, str(e))
+        return (filename, prompt_name, None, str(e), [])
 
 
 def extract_from_documents(state: CFMinerState, config: Dict[str, Any]) -> Dict[str, Any]:
@@ -73,32 +82,36 @@ def extract_from_documents(state: CFMinerState, config: Dict[str, Any]) -> Dict[
     temperature = configuration.get("model_temperature", 0)
     max_workers = configuration.get("max_workers", 1)
     
-    if not state.filenames:
+    filenames = state.get("filenames", [])
+    if not filenames:
         logger.warning("No filenames found in state")
         return {"extracts": {}}
     
-    if not state.prompts:
+    prompts = state.get("prompts", {})
+    if not prompts:
         logger.warning("No prompts found in state")
         return {"extracts": {}}
     
     try:
         # Initialize the model
+        logger.info(f"Initializing model: {model_name} (temperature={temperature})")
         model = chat_models.init_chat_model(f"openai:{model_name}", temperature=temperature)
-        logger.info(f"Initialized model: {model_name} with temperature {temperature}")
+        logger.debug(f"Model initialized successfully: {model_name}")
         
         if max_workers == 1:
-            logger.info(f"Processing {len(state.filenames)} files with {len(state.prompts)} prompts sequentially")
+            logger.info(f"Starting sequential processing: {len(filenames)} files with {len(prompts)} prompts")
             # Sequential processing using the same function as parallel processing
             extracts = {}
+            template_errors = []
             
             # Process each file
-            for filename in state.filenames:
+            for filename in filenames:
                 logger.info(f"Processing file: {filename}")
                 file_extracts = {}
                 
                 # Process each prompt using the same function as parallel processing
-                for prompt_name, prompt in state.prompts.items():
-                    _, _, result, error = process_single_file_prompt(
+                for prompt_name, prompt in prompts.items():
+                    _, _, result, error, missing_variables = process_single_file_prompt(
                         model, filename, prompt_name, prompt
                     )
                     
@@ -108,21 +121,29 @@ def extract_from_documents(state: CFMinerState, config: Dict[str, Any]) -> Dict[
                     else:
                         file_extracts[prompt_name] = result
                         logger.debug(f"Successfully extracted data for prompt '{prompt_name}' from file '{filename}'")
+                    
+                    # Collect template variable warnings
+                    if missing_variables:
+                        template_errors.append((
+                            "template_variables",
+                            f"Missing template variables in file '{filename}' with prompt '{prompt_name}': {missing_variables}"
+                        ))
                 
                 extracts[filename] = file_extracts
         else:
             # Parallel processing
-            logger.info(f"Processing {len(state.filenames)} files with {len(state.prompts)} prompts using {max_workers} parallel workers")
+            logger.info(f"Starting parallel processing: {len(filenames)} files with {len(prompts)} prompts using {max_workers} workers")
             
             extracts = {}
+            template_errors = []
             
             # Create a list of all file-prompt combinations for parallel processing
             tasks = []
-            for filename in state.filenames:
-                for prompt_name, prompt in state.prompts.items():
+            for filename in filenames:
+                for prompt_name, prompt in prompts.items():
                     tasks.append((model, filename, prompt_name, prompt))
             
-            logger.info(f"Created {len(tasks)} tasks for parallel processing")
+            logger.debug(f"Created {len(tasks)} tasks for parallel execution")
             
             # Process tasks in parallel using ThreadPoolExecutor
             with ThreadPoolExecutor(max_workers=max_workers) as executor:
@@ -134,7 +155,7 @@ def extract_from_documents(state: CFMinerState, config: Dict[str, Any]) -> Dict[
                 
                 # Collect results as they complete
                 for future in as_completed(future_to_task):
-                    filename, prompt_name, result, error = future.result()
+                    filename, prompt_name, result, error, missing_variables = future.result()
                     
                     # Initialize file extracts if not exists
                     if filename not in extracts:
@@ -147,10 +168,26 @@ def extract_from_documents(state: CFMinerState, config: Dict[str, Any]) -> Dict[
                     else:
                         extracts[filename][prompt_name] = result
                         logger.debug(f"Task completed successfully for file '{filename}' with prompt '{prompt_name}'")
+                    
+                    # Collect template variable warnings
+                    if missing_variables:
+                        template_errors.append((
+                            "template_variables",
+                            f"Missing template variables in file '{filename}' with prompt '{prompt_name}': {missing_variables}"
+                        ))
         
-        logger.info(f"Successfully processed {len(extracts)} files with {len(state.prompts)} prompts each")
-        return {"extracts": extracts}
+        success_count = sum(1 for file_extracts in extracts.values() for result in file_extracts.values() if result is not None)
+        total_expected = len(extracts) * len(prompts)
+        logger.info(f"Document processing completed: {success_count}/{total_expected} successful extractions from {len(extracts)} files")
+        
+        # Build return dict with extracts and any template errors
+        result_dict = {"extracts": extracts}
+        if template_errors:
+            result_dict["errors"] = template_errors
+            logger.info(f"Template variable warnings: {len(template_errors)} issues found")
+        
+        return result_dict
         
     except Exception as e:
-        logger.error(f"Failed to initialize model or process documents: {str(e)}")
+        logger.error(f"Document processing failed: {str(e)}")
         return {"errors": [("extraction", f"Failed to extract from documents: {str(e)}")]}

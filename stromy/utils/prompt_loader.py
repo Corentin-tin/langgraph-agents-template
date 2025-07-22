@@ -1,6 +1,5 @@
 import logging
 import importlib.util
-import json
 from pathlib import Path
 from typing import List, Optional, Any, Dict
 from pydantic import BaseModel
@@ -14,7 +13,7 @@ class Prompt(BaseModel):
     prompt_template: ChatPromptTemplate
     keys: List[str]
     response_format: Any  # BaseModel class, not instance
-    prompt_variables: Dict[str, Any] = {}  # Variables from prompts_variables.json
+    prompt_variables: Dict[str, Any] = {}  # Template variables from settings.yaml
 
     class Config:
         arbitrary_types_allowed = True
@@ -66,34 +65,32 @@ def _load_response_format_from_file(response_format_path: Path) -> Optional[Base
         return None
 
 
-def _load_prompt_variables_from_folder(prompts_base_folder: Path) -> Dict[str, Any]:
+def _load_template_variables_from_settings(settings_config: Dict[str, Any] = None) -> Dict[str, Any]:
     """
-    Load prompt variables from prompts_variables.json in the parent folder of prompts.
+    Load template variables from settings.yaml configuration.
     
     Args:
-        prompts_base_folder: Path to the folder containing prompt subdirectories
+        settings_config: Settings configuration containing template_variables
         
     Returns:
-        Dictionary of prompt variables or empty dict if file not found
+        Dictionary of template variables or empty dict if not found
     """
-    # Look for prompts_variables.json in the parent folder of the prompts folder
-    variables_file = prompts_base_folder.parent / "prompts_variables.json"
-    
-    if not variables_file.exists():
-        logger.info(f"No prompts_variables.json found at {variables_file}")
+    if not settings_config:
+        logger.debug("No settings configuration provided")
         return {}
     
-    try:
-        with open(variables_file, 'r', encoding='utf-8') as f:
-            variables = json.load(f)
-        logger.info(f"Loaded {len(variables)} prompt variables from {variables_file}")
-        return variables
-    except json.JSONDecodeError as e:
-        logger.error(f"Invalid JSON in {variables_file}: {str(e)}")
+    if 'prompts' not in settings_config:
+        logger.debug("No prompts section found in settings configuration")
         return {}
-    except Exception as e:
-        logger.error(f"Error loading prompt variables from {variables_file}: {str(e)}")
-        return {}
+    
+    template_variables = settings_config['prompts'].get('template_variables', {})
+    if template_variables:
+        logger.info(f"Loaded {len(template_variables)} template variables from settings.yaml")
+        logger.debug(f"Template variables: {list(template_variables.keys())}")
+    else:
+        logger.debug("No template_variables found in settings.yaml")
+    
+    return template_variables
 
 
 def _create_prompt_from_folder(prompt_folder_path: Path, prompt_variables: Dict[str, Any] = None) -> Optional[Prompt]:
@@ -102,7 +99,7 @@ def _create_prompt_from_folder(prompt_folder_path: Path, prompt_variables: Dict[
     
     Args:
         prompt_folder_path: Path to folder containing system.txt, human.txt, response_format.py
-        prompt_variables: Dictionary of global prompt variables from prompts_variables.json
+        prompt_variables: Dictionary of template variables from settings.yaml
         
     Returns:
         Prompt object or None if creation fails
@@ -156,7 +153,7 @@ def _create_prompt_from_folder(prompt_folder_path: Path, prompt_variables: Dict[
         return None
 
 
-def load_prompts_from_folder(folder_path: str) -> Dict[str, Prompt]:
+def load_prompts_from_folder(folder_path: str, settings_config: Dict[str, Any] = None) -> Dict[str, Prompt]:
     """
     Load prompts from a folder structure containing prompt subdirectories.
     
@@ -173,6 +170,7 @@ def load_prompts_from_folder(folder_path: str) -> Dict[str, Prompt]:
     
     Args:
         folder_path: Path to folder containing prompt subdirectories
+        settings_config: Optional settings configuration containing template_variables
         
     Returns:
         Dictionary mapping prompt folder names to Prompt objects
@@ -192,8 +190,8 @@ def load_prompts_from_folder(folder_path: str) -> Dict[str, Prompt]:
     
     logger.info(f"Loading prompts from folder: {folder_path}")
     
-    # Load global prompt variables from prompts_variables.json
-    prompt_variables = _load_prompt_variables_from_folder(base_path)
+    # Load template variables from settings.yaml
+    prompt_variables = _load_template_variables_from_settings(settings_config)
     
     prompts = {}
     

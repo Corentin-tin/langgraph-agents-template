@@ -9,7 +9,8 @@ TEMPLATES_DIR = Path(__file__).parent / 'templates'
 def create_project_structure(
     base_folder: str,
     tree_name: str,
-    number_of_prompts: int = 1
+    number_of_prompts: int = 1,
+    project_type: str = "media_analysis"
 ) -> None:
     """
     Create a structured project folder tree with prompts and templates.
@@ -39,6 +40,7 @@ def create_project_structure(
         base_folder (str): The base directory where the tree will be created.
         tree_name (str): The name of the root folder for the tree.
         number_of_prompts (int): The number of prompt folders to create (default: 1).
+        project_type (str): Type of project template to use (default: "media_analysis").
     
     Raises:
         ValueError: If base_folder doesn't exist or tree_name is invalid.
@@ -50,6 +52,11 @@ def create_project_structure(
     
     if number_of_prompts < 1:
         raise ValueError("number_of_prompts must be at least 1")
+    
+    # Validate project type
+    SUPPORTED_PROJECT_TYPES = ["media_analysis", "issue_analysis"]
+    if project_type not in SUPPORTED_PROJECT_TYPES:
+        raise ValueError(f"project_type must be one of {SUPPORTED_PROJECT_TYPES}, got: {project_type}")
     
     base_path = Path(base_folder)
     if not base_path.exists():
@@ -71,8 +78,7 @@ def create_project_structure(
         subfolders.append(str(Path('prompts') / f'{prompt_letter}_prompt'))
 
     files_to_create = [
-        ('settings.yaml', TEMPLATES_DIR / 'settings.yaml'),
-        ('prompts_variables.json', TEMPLATES_DIR / 'prompts_variables.json')
+        ('settings.yaml', TEMPLATES_DIR / 'config' / f'{project_type}.yaml'),
     ]
 
     for i in range(number_of_prompts):
@@ -119,6 +125,7 @@ def create_project_structure(
     except Exception as e:
         logger.error(f"Error creating folder tree: {e}")
         raise
+
 
 def main() -> None:
     """Main function for testing the project structure creation."""

@@ -28,8 +28,8 @@ class ProjectConfig:
     
     # Prompt configuration - flattened structure (no subdirectories)
     
-    # Template configuration
-    template_directory: Optional[str] = None
+    # Project type configuration
+    project_type: str = "media_analysis"
     custom_templates: Dict[str, str] = field(default_factory=dict)
     
     # File encoding
@@ -37,6 +37,9 @@ class ProjectConfig:
     
     # Logging configuration
     log_level: str = 'INFO'
+    
+    # Supported project types
+    SUPPORTED_PROJECT_TYPES = ["media_analysis", "issue_analysis"]
     
     def __post_init__(self):
         """Validate configuration after initialization."""
@@ -46,9 +49,9 @@ class ProjectConfig:
         if self.number_of_prompts < 1:
             raise ValueError("number_of_prompts must be at least 1")
         
-        # Set default template directory if not provided
-        if self.template_directory is None:
-            self.template_directory = str(Path(__file__).parent / 'templates')
+        # Validate project type
+        if self.project_type not in self.SUPPORTED_PROJECT_TYPES:
+            raise ValueError(f"project_type must be one of {self.SUPPORTED_PROJECT_TYPES}, got: {self.project_type}")
     
     @property
     def root_path(self) -> Path:
@@ -58,7 +61,7 @@ class ProjectConfig:
     @property
     def templates_path(self) -> Path:
         """Get the templates directory path."""
-        return Path(self.template_directory)
+        return Path(__file__).parent / 'templates'
     
     def get_prompt_directories(self) -> List[str]:
         """Generate list of prompt directories to create."""
@@ -76,10 +79,10 @@ class ProjectConfig:
         """Get list of template files to create."""
         files = []
         
-        # Add main settings file
+        # Add project-specific settings file based on project type
         files.append((
             'settings.yaml',
-            self.templates_path / 'settings.yaml'
+            self.templates_path / 'config' / f'{self.project_type}.yaml'
         ))
         
         # Add prompt template files
@@ -139,7 +142,7 @@ class ProjectConfig:
             'base_folder': self.base_folder,
             'number_of_prompts': self.number_of_prompts,
             'base_directories': self.base_directories,
-            'template_directory': self.template_directory,
+            'project_type': self.project_type,
             'custom_templates': self.custom_templates,
             'encoding': self.encoding,
             'log_level': self.log_level

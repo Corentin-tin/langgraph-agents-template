@@ -1,18 +1,10 @@
-from typing import List, Tuple, Optional, TypedDict, Dict, Any
-from langchain_core.prompts.chat import (
-    ChatPromptTemplate,
-)
-from dataclasses import dataclass, field
-from pydantic import BaseModel
+from stromy.agents.shared.states.base import BaseAgentState, ExtractionMixin, DatabaseMixin
+from stromy.agents.shared.states.configurations import BaseAgentConfiguration, ExtractionConfiguration, DatabaseConfiguration
 
-from stromy.utils.prompt_loader import Prompt
-from stromy.agents.shared.states import StandardAgentState, StandardAgentConfiguration
-
-class CFMinerConfiguration(StandardAgentConfiguration):
+class CFMinerConfiguration(BaseAgentConfiguration, ExtractionConfiguration, DatabaseConfiguration):
     """Configurable parameters for the context free extractor agent."""
     pass
 
-@dataclass
-class CFMinerState(StandardAgentState):
+class CFMinerState(BaseAgentState, ExtractionMixin, DatabaseMixin):
     """Input state for the CF Miner agent."""
     pass
