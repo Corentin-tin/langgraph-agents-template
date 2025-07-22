@@ -1,0 +1,45 @@
+# Stromy Project Settings
+# This file contains configuration settings for your Stromy project
+
+folders:
+  base_folder: workspaces/projects/woodside_energy
+  recursive_load: true
+
+  prompt_folder: workspaces/projects/woodside_energy/prompts/prompts_general
+
+  inputs:
+    input_folder: workspaces/projects/woodside_energy/input_loaded/md
+
+  intermediate:
+    intermediate_folder: workspaces/projects/woodside_energy/intermediate_output
+    
+  output:
+    output_folder: workspaces/projects/woodside_energy/db2
+
+models:
+  model_name: "gpt-4.1-nano"
+  model_parameters:
+    temperature: 0
+
+# Agent configuration
+agents:
+  cf_miner:
+    max_workers: 5
+    key_name: "extracts"
+    enable_normalization: true
+    # file_extensions: ["pdf", "txt", "md", "docx"]
+
+# Workflow configuration
+workflows:
+  resources_issue_analysis:
+    enabled: true
+    agents: ["cf_miner"]
+
+prompts:
+  # Template variables that will be replaced in prompt templates
+  template_variables:
+    company_name: "Woodside Energy"
+    industry_of_interest: "Oil and Gas Exploration and Extraction"
+    region: "Australia"
+    # title: "Exploration and Production Insights"
+    authors: ["John Doe", "Jane Smith"]

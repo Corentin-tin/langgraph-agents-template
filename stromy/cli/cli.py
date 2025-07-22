@@ -59,7 +59,8 @@ def cmd_init(args) -> int:
             create_project_structure(
                 config.base_folder,
                 config.project_name,
-                config.number_of_prompts
+                config.number_of_prompts,
+                config.project_type
             )
             logger.info(f"✓ Project '{config.project_name}' created successfully")
             logger.info(f"  Location: {Path(config.base_folder) / config.project_name}")
@@ -135,7 +136,8 @@ def cmd_config(args) -> int:
             config = ProjectConfig(
                 project_name=args.name,
                 base_folder=args.base_folder,
-                number_of_prompts=args.number_of_prompts
+                number_of_prompts=args.number_of_prompts,
+                project_type=args.project_type
             )
             save_config_to_file(config, args.output)
             logger.info(f"Configuration created: {args.output}")
@@ -176,7 +178,7 @@ stromy process-docs --input workspaces/projects/project_name/input_raw --output 
 
 ### Configuration-Driven Workflow
 
-stromy config create --name project_name --base-folder workspaces/projects --number-of-prompts 4 --output workspaces/config/project_name.yaml
+stromy config create --name project_name --base-folder workspaces/projects --number-of-prompts 4 --project-type issue_analysis --output workspaces/config/project_name.yaml
 
 stromy config validate workspaces/config/project_name.yaml
 
@@ -219,6 +221,7 @@ stromy process-docs --input workspaces/projects/project_name/input_raw --output 
     create_parser.add_argument('--name', required=True, help='Project name')
     create_parser.add_argument('--base-folder', default='.', help='Base folder')
     create_parser.add_argument('--number-of-prompts', type=int, default=1, help='Number of prompts')
+    create_parser.add_argument('--project-type', default='media_analysis', choices=['media_analysis', 'issue_analysis'], help='Project type (default: media_analysis)')
     create_parser.add_argument('--output', required=True, help='Output configuration file')
     
     # Config: validate
