@@ -9,6 +9,7 @@ prompts_claude/
 workspaces/projects/woodside_project/input_raw/
 workspaces/projects/woodside_project/db/
 workspaces/projects/woodside_project/
+workspaces/projects/project_name/
 
 CLAUDE_PROMPT.md
 

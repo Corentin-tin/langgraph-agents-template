@@ -8,7 +8,7 @@ folders:
   prompt_folder: workspaces/projects/woodside_project/prompts/base_extraction
 
   inputs:
-    input_folder: workspaces/projects/woodside_project/input_loaded/md_sample
+    input_folder: workspaces/projects/woodside_project/input_loaded/md
 
   intermediate:
     intermediate_folder: workspaces/projects/woodside_project/intermediate_output
