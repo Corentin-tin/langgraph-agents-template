@@ -9,6 +9,9 @@ workspaces/projects/media-article-extraction
 workspaces/projects/project_name
 workspaces/projects/woodside_energy
 workspaces/projects/woodside_energy_
+prompts_claude/
+workspaces/projects/woodside_project/input_raw/
+workspaces/projects/woodside_project/db/
 
 # DS_Store files
 .DS_Store

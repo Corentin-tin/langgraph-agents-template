@@ -1,0 +1,12 @@
+Extract metadata information from this news article.
+
+Focus on:
+- Article title (exact title as published)
+- Author name(s) (all authors if multiple)
+- Publication date (in standard YYYY-MM-DD format)
+- Media outlet name (exact name of the publication)
+- Outlet type (regional or national)
+- Region (specific region if regional outlet, "national" if national outlet)
+
+The article:
+{page_content}

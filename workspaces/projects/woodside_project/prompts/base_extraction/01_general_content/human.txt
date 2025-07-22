@@ -1,0 +1,19 @@
+[THE COMPANY] = {company_name}
+
+Extract general content information from this article about {company_name} in the {industry_of_interest} sector in {region}.
+
+Focus on:
+- General and specific topics covered
+- Main summary of the article
+- Whether hard data/statistics are present
+- Company relevance and involvement
+- Any discrete story events
+
+The article:
+{page_content}
+
+Article metadata:
+Title: {title}
+Author: {authors}
+
+[THE COMPANY] = {company_name}
