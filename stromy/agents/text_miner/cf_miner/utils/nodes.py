@@ -44,15 +44,15 @@ def process_single_file_prompt(model, filename, prompt_name, prompt):
                 # 1. First try document metadata
                 if key in document.metadata and document.metadata[key]:
                     template_vars[key] = document.metadata[key]
-                # 2. Fall back to prompt variables from prompts_variables.json
+                # 2. Fall back to template variables from settings.yaml
                 elif key in prompt.prompt_variables:
                     template_vars[key] = prompt.prompt_variables[key]
-                    logger.debug(f"Using prompt variable for '{key}': {prompt.prompt_variables[key]}")
+                    logger.debug(f"Using template variable for '{key}': {prompt.prompt_variables[key]}")
                 # 3. Final fallback to empty string
                 else:
                     template_vars[key] = ""
                     missing_variables.append(key)
-                    logger.warning(f"Template variable '{key}' not found in document metadata or prompt variables for file '{filename}' with prompt '{prompt_name}', using empty string")
+                    logger.warning(f"Template variable '{key}' not found in document metadata or template variables for file '{filename}' with prompt '{prompt_name}', using empty string")
         
         # Log a summary warning if any variables were missing
         if missing_variables:
@@ -62,7 +62,7 @@ def process_single_file_prompt(model, filename, prompt_name, prompt):
         formatted_messages = prompt.prompt_template.format_messages(**template_vars)
 
         # Log the formatted messages for debugging
-        logger.warning(f"Formatted messages for prompt '{prompt_name}': {formatted_messages}")
+        logger.debug(f"Formatted messages for prompt '{prompt_name}': {formatted_messages}")
         
         # Call the model with structured output
         result = structured_model.invoke(formatted_messages)
