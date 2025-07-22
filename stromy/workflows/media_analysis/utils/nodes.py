@@ -64,7 +64,8 @@ def run_cf_miner_agent(state: IssueAnalysisState, config: Dict[str, Any]) -> Iss
                 "max_workers": config_data.get("max_workers", 5),
                 "output_folder": config_data["output_folder"],
                 "key_name": config_data.get("key_name", "extracts"),
-                "enable_normalization": config_data.get("enable_normalization", True)
+                "enable_normalization": config_data.get("enable_normalization", True),
+                "template_variables": config_data.get("template_variables", {})
             }
         }
         
