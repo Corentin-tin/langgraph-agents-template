@@ -1,0 +1,24 @@
+[THE COMPANY] = {company_name}
+[THE ISSUE] = {issue_title}
+
+Analyze the following issue in detail: "{issue_title}"
+
+Issue Description: {issue_description}
+
+From this article about {company_name} in the {industry_of_interest} sector in {region}, provide a detailed analysis of this specific issue.
+
+The article:
+{page_content}
+
+Article metadata:
+Title: {title}
+Author: {authors}
+
+Focus on extracting:
+- Timeline of events related to this issue
+- Stakeholders involved and their roles
+- Business implications and consequences
+- Criticality assessment for the company
+
+[THE COMPANY] = {company_name}
+[THE ISSUE] = {issue_title}

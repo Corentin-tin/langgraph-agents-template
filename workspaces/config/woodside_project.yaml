@@ -1,0 +1,13 @@
+base_directories:
+- input_raw
+- input_loaded
+- output
+- intermediate_output
+- db
+base_folder: workspaces/projects
+custom_templates: {}
+encoding: utf-8
+log_level: INFO
+number_of_prompts: 10
+project_name: woodside_project
+project_type: media_analysis

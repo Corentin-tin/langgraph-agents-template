@@ -1,0 +1,24 @@
+[THE COMPANY] = {company_name}
+[THE ACHIEVEMENT] = {achievement_title}
+
+Analyze the following achievement in detail: "{achievement_title}"
+
+Achievement Description: {achievement_description}
+
+From this article about {company_name} in the {industry_of_interest} sector in {region}, provide a detailed analysis of this specific achievement.
+
+The article:
+{page_content}
+
+Article metadata:
+Title: {title}
+Author: {authors}
+
+Focus on extracting:
+- Timeline of events related to this achievement
+- Stakeholders involved and their roles
+- Business advantages and benefits
+- Significance assessment for the company
+
+[THE COMPANY] = {company_name}
+[THE ACHIEVEMENT] = {achievement_title}
