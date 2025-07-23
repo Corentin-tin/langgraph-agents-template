@@ -10,6 +10,8 @@ workspaces/projects/woodside_project/input_raw/
 workspaces/projects/woodside_project/db/
 workspaces/projects/woodside_project/
 workspaces/projects/project_name/
+db/
+docs/Langchain/
 
 CLAUDE_PROMPT.md
 
