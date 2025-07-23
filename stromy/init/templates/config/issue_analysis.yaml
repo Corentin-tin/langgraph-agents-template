@@ -27,6 +27,7 @@ agents:
     max_workers: 5
     key_name: "extracts"
     enable_normalization: true
+    visualize: true
     # file_extensions: ["pdf", "txt", "md", "docx"]
 
 # Workflow configuration

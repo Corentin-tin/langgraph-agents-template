@@ -71,6 +71,7 @@ def load_configuration_from_yaml(settings_file: str) -> FullConfiguration:
             output_folder=folders.get('output', {}).get('output_folder', ''),
             key_name=cf_miner_config.get('key_name'),
             enable_normalization=cf_miner_config.get('enable_normalization'),
+            visualize=cf_miner_config.get('visualize'),
             
             # Workflow-specific fields
             settings_path=settings_file,
