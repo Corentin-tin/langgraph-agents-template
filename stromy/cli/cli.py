@@ -13,6 +13,9 @@ from ..init import (
     save_config_to_file
 )
 
+# Import CLI subcommands
+from .visualize_schema import cmd_visualize_schema, add_visualize_schema_parser
+
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,
@@ -232,6 +235,9 @@ stromy process-docs --input workspaces/projects/project_name/input_raw --output 
     show_parser = config_subparsers.add_parser('show', help='Show configuration details')
     show_parser.add_argument('config_file', help='Configuration file to show')
     
+    # Schema visualization subcommand
+    add_visualize_schema_parser(subparsers)
+    
     return parser
 
 
@@ -253,6 +259,8 @@ def main() -> int:
         return cmd_process_docs(args)
     elif args.command == 'config':
         return cmd_config(args)
+    elif args.command == 'visualize-schema':
+        return cmd_visualize_schema(args)
     else:
         parser.print_help()
         return 1

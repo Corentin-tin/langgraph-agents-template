@@ -44,6 +44,12 @@ langgraph = [
     "langchain-openai"
 ]
 
+# Schema visualization
+schema-viz = [
+    "pandas>=1.3.0",
+    "pyyaml>=6.0"
+]
+
 # Development dependencies
 dev = [
     "pytest>=7.0.0",
@@ -72,7 +78,7 @@ docs = [
 
 # Full installation with all optional dependencies
 full = [
-    "stromy[document-processing,config,langgraph]"
+    "stromy[document-processing,config,langgraph,schema-viz]"
 ]
 
 [project.scripts]
