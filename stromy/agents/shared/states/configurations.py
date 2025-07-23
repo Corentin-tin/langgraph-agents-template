@@ -33,3 +33,4 @@ class DatabaseConfiguration(TypedDict):
     output_folder: Optional[str]
     key_name: Optional[str]
     enable_normalization: Optional[bool]
+    visualize: Optional[bool]

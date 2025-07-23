@@ -50,6 +50,7 @@ def invoke_graph(
     output_folder: Optional[str] = None,
     key_name: str = "extracts",
     enable_normalization: bool = True,
+    visualize: bool = False,
 ) -> Dict[str, Any]:
     """
     Function to invoke the graph with specified parameters.
@@ -65,6 +66,7 @@ def invoke_graph(
         output_folder: Path where CSV files will be saved (default: None)
         key_name: Name of the state key containing extracts (default: "extracts")
         enable_normalization: Whether to create normalized tables with foreign keys (default: True)
+        visualize: Whether to generate schema visualization for the extracted database (default: False)
         
     Returns:
         Dictionary containing processing results
@@ -80,7 +82,8 @@ def invoke_graph(
             "max_workers": max_workers,
             "output_folder": output_folder,
             "key_name": key_name,
-            "enable_normalization": enable_normalization
+            "enable_normalization": enable_normalization,
+            "visualize": visualize
         }
     }
     
