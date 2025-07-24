@@ -12,6 +12,8 @@ workspaces/projects/woodside_project/
 workspaces/projects/project_name/
 db/
 docs/Langchain/
+playground/
+workspaces/projects/canna_test
 
 CLAUDE_PROMPT.md
 
