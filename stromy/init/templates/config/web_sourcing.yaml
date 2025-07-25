@@ -1,0 +1,46 @@
+# Stromy Web Sourcing Project Settings
+# Edit the user_query and other parameters below to customize your research
+
+# Basic Configuration
+folders:
+  project_name: {{PROJECT_NAME}}
+  prompt_folder: prompts/a_prompt
+
+models:
+  model_name: "gpt-4o-mini"
+  model_parameters:
+    temperature: 0.7
+
+# Web Sourcing Configuration
+agents:
+  web_sourcing:
+    # MAIN INPUT: Change this to your research topic
+    user_query: "sustainable energy policies"
+    
+    # Search Settings
+    search_configuration:
+      max_results_per_query: 8           # Results per query
+      tavily_api_key: null               # Uses TAVILY_API_KEY environment variable
+    
+    # Regional/Language Settings  
+    regional_configuration:
+      search_country: null               # "netherlands", "germany", "france", or null for global
+      query_languages: ["english"]      # ["english", "dutch"], ["english", "german"], etc.
+      multilingual_queries: false       # Generate queries in multiple languages
+    
+    # URL Processing Settings
+    url_selection:
+      max_urls_to_process: 1000         # Final documents to create (set high to process all results)
+      url_selection_strategy: "diversity" # "top_n", "threshold", or "diversity"
+      max_urls_per_domain: 2            # Limit per domain for diversity
+    
+    # Technical Settings
+    processing_configuration:
+      output_directory: web_sources/documents  # Where final documents are saved
+      max_conversion_workers: 3               # Parallel processing workers
+
+# Template Variables (used in prompts)
+prompts:
+  template_variables:
+    research_domain: "Web Research"
+    focus_region: "Global"

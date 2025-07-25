@@ -50,6 +50,16 @@ schema-viz = [
     "pyyaml>=6.0"
 ]
 
+# URL to markdown processing
+url-processing = [
+    "markitdown[all]"
+]
+
+# Web search and sourcing
+web-search = [
+    "langchain-tavily"
+]
+
 # Development dependencies
 dev = [
     "pytest>=7.0.0",
@@ -78,7 +88,7 @@ docs = [
 
 # Full installation with all optional dependencies
 full = [
-    "stromy[document-processing,config,langgraph,schema-viz]"
+    "stromy[document-processing,config,langgraph,schema-viz,url-processing,web-search]"
 ]
 
 [project.scripts]
