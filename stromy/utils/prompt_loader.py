@@ -164,25 +164,25 @@ def _load_response_format_from_file(response_format_path: Path) -> Optional[Base
         return None
 
 
-def _load_template_variables_from_settings(settings_config: Dict[str, Any] = None) -> Dict[str, Any]:
+def _load_template_variables_from_config(config: Dict[str, Any] = None) -> Dict[str, Any]:
     """
     Load template variables from config.yaml configuration.
     
     Args:
-        settings_config: Settings configuration containing template_variables
+        config: Configuration containing template_variables
         
     Returns:
         Dictionary of template variables or empty dict if not found
     """
-    if not settings_config:
-        logger.debug("No settings configuration provided")
+    if not config:
+        logger.debug("No configuration provided")
         return {}
     
-    if 'prompts' not in settings_config:
-        logger.debug("No prompts section found in settings configuration")
+    if 'prompts' not in config:
+        logger.debug("No prompts section found in configuration")
         return {}
     
-    template_variables = settings_config['prompts'].get('template_variables', {})
+    template_variables = config['prompts'].get('template_variables', {})
     if template_variables:
         logger.info(f"Loaded {len(template_variables)} template variables from config.yaml")
         logger.debug(f"Template variables: {list(template_variables.keys())}")
@@ -290,7 +290,7 @@ def load_prompts_from_folder(folder_path: str, settings_config: Dict[str, Any] =
     logger.info(f"Loading prompts from folder: {folder_path}")
     
     # Load template variables from config.yaml
-    prompt_variables = _load_template_variables_from_settings(settings_config)
+    prompt_variables = _load_template_variables_from_config(settings_config)
     
     prompts = {}
     
