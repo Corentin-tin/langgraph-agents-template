@@ -101,13 +101,19 @@ def _copy_prompt_templates(config: ProjectConfig, root_path: Path) -> None:
         if specific_template.exists() and specific_template.is_dir():
             # Copy specific template
             if prompt_dest.exists():
-                shutil.rmtree(prompt_dest)
+                if prompt_dest.is_dir():
+                    shutil.rmtree(prompt_dest)
+                else:
+                    prompt_dest.unlink()
             shutil.copytree(specific_template, prompt_dest)
             logger.debug(f"Copied specific template {specific_template} to {prompt_dest}")
         elif default_template.exists() and default_template.is_dir():
             # Copy default template
             if prompt_dest.exists():
-                shutil.rmtree(prompt_dest)
+                if prompt_dest.is_dir():
+                    shutil.rmtree(prompt_dest)
+                else:
+                    prompt_dest.unlink()
             shutil.copytree(default_template, prompt_dest)
             logger.debug(f"Copied default template {default_template} to {prompt_dest}")
         else:
