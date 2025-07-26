@@ -73,9 +73,9 @@ The CLI uses argparse with subcommands:
 1. `ProjectConfig` validates inputs and templates (supports `media_analysis` and `issue_analysis` project types)
 2. `create_project_structure()` creates directory tree
 3. Templates from `stromy/init/templates/` are copied to project:
-   - Project-specific `settings.yaml` (based on project type)
+   - Project-specific `config.yaml` (based on config template)
    - Prompt templates (system.txt, human.txt, response_format.py)
-4. Template variables are managed through `settings.yaml` configuration
+4. Template variables are managed through `config.yaml` configuration
 
 ### Document Processing
 - `document_loading.py` handles metadata-aware document loading
@@ -128,7 +128,7 @@ The CLI uses argparse with subcommands:
 - Project-specific configuration templates (`config/media_analysis.yaml`, `config/issue_analysis.yaml`)
 - Prompt templates reuse `1_prompt` template structure for all prompt directories
 - Dynamic prompt generation based on `number_of_prompts` with alphabetic naming (a_prompt, b_prompt, etc.)
-- Template variables managed through `settings.yaml` → `prompts.template_variables`
+- Template variables managed through `config.yaml` → `prompts.template_variables`
 
 ### Agent Development Patterns
 - **Inherit from Shared Components**: Use `BaseAgentState`, `ExtractionMixin`, and `DatabaseMixin` as base classes
@@ -194,7 +194,7 @@ project_name/
 │   │   ├── system.txt     # System role definition
 │   │   ├── human.txt      # Human interaction prompt
 │   │   └── response_format.py # Pydantic response schemas
-└── settings.yaml          # Project configuration (includes template_variables)
+└── config.yaml          # Project configuration (includes template_variables)
 ```
 
 **Agent and Workflow Structure:**

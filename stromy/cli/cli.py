@@ -41,14 +41,17 @@ def cmd_init(args) -> int:
                 config.project_name = args.name
             if args.base_folder != '.':
                 config.base_folder = args.base_folder
-            if args.number_of_prompts != 1:
-                config.number_of_prompts = args.number_of_prompts
+            if args.prompts:
+                config.prompts = args.prompts
+            if args.config_template:
+                config.config = args.config_template
         else:
             # Create configuration from command line arguments
             config = ProjectConfig(
                 project_name=args.name,
                 base_folder=args.base_folder,
-                number_of_prompts=args.number_of_prompts
+                prompts=args.prompts if args.prompts else ["prompt_1", "prompt_2", "prompt_3"],
+                config=args.config_template if args.config_template else "media_analysis"
             )
         
         # Validate configuration
@@ -59,12 +62,7 @@ def cmd_init(args) -> int:
         
         # Create project structure
         if not args.dry_run:
-            create_project_structure(
-                config.base_folder,
-                config.project_name,
-                config.number_of_prompts,
-                config.project_type
-            )
+            create_project_structure(config)
             logger.info(f"✓ Project '{config.project_name}' created successfully")
             logger.info(f"  Location: {Path(config.base_folder) / config.project_name}")
         else:
@@ -139,8 +137,8 @@ def cmd_config(args) -> int:
             config = ProjectConfig(
                 project_name=args.name,
                 base_folder=args.base_folder,
-                number_of_prompts=args.number_of_prompts,
-                project_type=args.project_type
+                prompts=args.prompts if args.prompts else ["prompt_1", "prompt_2", "prompt_3"],
+                config=args.config_template if args.config_template else "media_analysis"
             )
             save_config_to_file(config, args.output)
             logger.info(f"Configuration created: {args.output}")
@@ -155,7 +153,8 @@ def cmd_config(args) -> int:
             config = load_config_from_file(args.config_file)
             print(f"Project: {config.project_name}")
             print(f"Base folder: {config.base_folder}")
-            print(f"Prompts: {config.number_of_prompts}")
+            print(f"Prompts: {config.prompts}")
+            print(f"Config template: {config.config}")
             print(f"Directories: {len(config.get_all_directories())}")
             
         return 0
@@ -175,13 +174,13 @@ def create_parser() -> argparse.ArgumentParser:
         description='Stromy CLI - Tools for LangGraph-based AI projects',
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""Examples:
-stromy init --name project_name --number-of-prompts 3 --base-folder workspaces/projects
+stromy init --name project_name --prompts prompt_1 prompt_2 prompt_3 --config-template issue_analysis --base-folder workspaces/projects
 
 stromy process-docs --input workspaces/projects/project_name/input_raw --output workspaces/projects/project_name/input_loaded --recursive
 
 ### Configuration-Driven Workflow
 
-stromy config create --name project_name --base-folder workspaces/projects --number-of-prompts 4 --project-type issue_analysis --output workspaces/config/project_name.yaml
+stromy config create --name project_name --base-folder workspaces/projects --prompts prompt_1 prompt_2 prompt_3 prompt_4 --config-template issue_analysis --output workspaces/config/project_name.yaml
 
 stromy config validate workspaces/config/project_name.yaml
 
@@ -199,7 +198,8 @@ stromy process-docs --input workspaces/projects/project_name/input_raw --output 
     init_parser = subparsers.add_parser('init', help='Create project structure')
     init_parser.add_argument('--name', help='Project name (required unless using --config)')
     init_parser.add_argument('--base-folder', default='.', help='Base folder for project (default: .)')
-    init_parser.add_argument('--number-of-prompts', type=int, default=1, help='Number of prompt folders')
+    init_parser.add_argument('--prompts', nargs='+', help='List of prompt folder names (default: prompt_1 prompt_2 prompt_3)')
+    init_parser.add_argument('--config-template', help='Config template to use (default: media_analysis)')
     init_parser.add_argument('--config', help='Load configuration from YAML file')
     init_parser.add_argument('--save-config', help='Save configuration to YAML file')
     init_parser.add_argument('--dry-run', action='store_true', help='Show what would be created without creating')
@@ -223,8 +223,8 @@ stromy process-docs --input workspaces/projects/project_name/input_raw --output 
     create_parser = config_subparsers.add_parser('create', help='Create configuration file')
     create_parser.add_argument('--name', required=True, help='Project name')
     create_parser.add_argument('--base-folder', default='.', help='Base folder')
-    create_parser.add_argument('--number-of-prompts', type=int, default=1, help='Number of prompts')
-    create_parser.add_argument('--project-type', default='media_analysis', choices=['media_analysis', 'issue_analysis'], help='Project type (default: media_analysis)')
+    create_parser.add_argument('--prompts', nargs='+', help='List of prompt folder names (default: prompt_1 prompt_2 prompt_3)')
+    create_parser.add_argument('--config-template', help='Config template to use (default: media_analysis)')
     create_parser.add_argument('--output', required=True, help='Output configuration file')
     
     # Config: validate

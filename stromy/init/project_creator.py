@@ -1,17 +1,14 @@
 import logging
+import shutil
 from pathlib import Path
+from .config import ProjectConfig
 
 # Initialize logger
 logger = logging.getLogger(__name__)
 
 TEMPLATES_DIR = Path(__file__).parent / 'templates'
 
-def create_project_structure(
-    base_folder: str,
-    tree_name: str,
-    number_of_prompts: int = 1,
-    project_type: str = "media_analysis"
-) -> None:
+def create_project_structure(config: ProjectConfig) -> None:
     """
     Create a structured project folder tree with prompts and templates.
     
@@ -19,80 +16,40 @@ def create_project_structure(
     AI applications with input/output folders, prompts, and configuration files.
     
     Create a folder tree with the structure:
-        tree_name/
+        project_name/
             input_raw/
             input_loaded/
             intermediate_output/
             db/
             output/
             prompts/
-                a_prompt/
+                prompt_1/
                     system.txt
                     human.txt
                     response_format.py
-                b_prompt/
+                prompt_2/
                     system.txt
                     human.txt
                     response_format.py
                 ...
-            settings.yaml
+            config.yaml
     Args:
-        base_folder (str): The base directory where the tree will be created.
-        tree_name (str): The name of the root folder for the tree.
-        number_of_prompts (int): The number of prompt folders to create (default: 1).
-        project_type (str): Type of project template to use (default: "media_analysis").
+        config (ProjectConfig): Configuration object containing project settings.
     
     Raises:
-        ValueError: If base_folder doesn't exist or tree_name is invalid.
+        ValueError: If configuration is invalid.
         OSError: If folder creation fails due to permissions or disk space.
     """
-    # Input validation
-    if not base_folder or not tree_name:
-        raise ValueError("base_folder and tree_name cannot be empty")
+    # Validate configuration
+    config.validate_base_folder()
     
-    if number_of_prompts < 1:
-        raise ValueError("number_of_prompts must be at least 1")
+    base_path = Path(config.base_folder)
     
-    # Validate project type
-    SUPPORTED_PROJECT_TYPES = ["media_analysis", "issue_analysis"]
-    if project_type not in SUPPORTED_PROJECT_TYPES:
-        raise ValueError(f"project_type must be one of {SUPPORTED_PROJECT_TYPES}, got: {project_type}")
+    root_path = config.root_path
     
-    base_path = Path(base_folder)
-    if not base_path.exists():
-        raise ValueError(f"Base folder does not exist: {base_folder}")
-    
-    if not base_path.is_dir():
-        raise ValueError(f"Base path is not a directory: {base_folder}")
-    
-    root_path = base_path / tree_name
-    subfolders = [
-        'input_raw',
-        'input_loaded',
-        'output',
-        'intermediate_output',
-        'db',
-    ]
-    for i in range(number_of_prompts):
-        prompt_letter = chr(97 + i)  # 97 is ASCII for 'a'
-        subfolders.append(str(Path('prompts') / f'{prompt_letter}_prompt'))
-
-    files_to_create = [
-        ('settings.yaml', TEMPLATES_DIR / 'config' / f'{project_type}.yaml'),
-    ]
-
-    for i in range(number_of_prompts):
-        prompt_letter = chr(97 + i)  # 97 is ASCII for 'a'
-        template_letter = '1'  # We'll still use the '1_prompt' template for all alphabetic prompts
-        
-        template_base = TEMPLATES_DIR / 'prompts' / f'{template_letter}_prompt'
-        prompt_base = Path('prompts') / f'{prompt_letter}_prompt'
-        
-        files_to_create.extend([
-            (str(prompt_base / 'response_format.py'), template_base / 'response_format.py'),
-            (str(prompt_base / 'system.txt'), template_base / 'system.txt'),
-            (str(prompt_base / 'human.txt'), template_base / 'human.txt')
-        ])
+    # Get directories and files from config
+    all_directories = config.get_all_directories()
+    template_files = config.get_template_files()
 
     try:
         # Create root directory
@@ -100,13 +57,16 @@ def create_project_structure(
         logger.info(f"Created root folder: {root_path}")
         
         # Create subdirectories
-        for sub in subfolders:
-            sub_path = root_path / sub
-            sub_path.mkdir(parents=True, exist_ok=True)
-            logger.debug(f"Created subfolder: {sub_path}")
+        for directory in all_directories:
+            dir_path = root_path / directory
+            dir_path.mkdir(parents=True, exist_ok=True)
+            logger.debug(f"Created directory: {dir_path}")
+        
+        # Copy template folders for prompts
+        _copy_prompt_templates(config, root_path)
         
         # Create files from templates
-        for rel_path, template_path in files_to_create:
+        for rel_path, template_path in template_files:
             file_path = root_path / rel_path
             if not file_path.exists():
                 try:
@@ -127,11 +87,47 @@ def create_project_structure(
         raise
 
 
+def _copy_prompt_templates(config: ProjectConfig, root_path: Path) -> None:
+    """Copy prompt template folders based on config.prompts list."""
+    templates_prompts_dir = TEMPLATES_DIR / 'prompts'
+    default_template = templates_prompts_dir / '1_prompt'
+    
+    for prompt_name in config.prompts:
+        prompt_dest = root_path / 'prompts' / prompt_name
+        
+        # Check if specific template exists for this prompt name
+        specific_template = templates_prompts_dir / prompt_name
+        
+        if specific_template.exists() and specific_template.is_dir():
+            # Copy specific template
+            if prompt_dest.exists():
+                if prompt_dest.is_dir():
+                    shutil.rmtree(prompt_dest)
+                else:
+                    prompt_dest.unlink()
+            shutil.copytree(specific_template, prompt_dest)
+            logger.debug(f"Copied specific template {specific_template} to {prompt_dest}")
+        elif default_template.exists() and default_template.is_dir():
+            # Copy default template
+            if prompt_dest.exists():
+                if prompt_dest.is_dir():
+                    shutil.rmtree(prompt_dest)
+                else:
+                    prompt_dest.unlink()
+            shutil.copytree(default_template, prompt_dest)
+            logger.debug(f"Copied default template {default_template} to {prompt_dest}")
+        else:
+            logger.warning(f"No template found for prompt {prompt_name}, skipping")
+
+
 def main() -> None:
     """Main function for testing the project structure creation."""
-    base_folder: str = "."
-    tree_name: str = "iterator_test"
-    create_project_structure(base_folder, tree_name)
+    config = ProjectConfig(
+        project_name="iterator_test",
+        base_folder=".",
+        prompts=["prompt_1", "prompt_2", "prompt_3"]
+    )
+    create_project_structure(config)
 
 
 if __name__ == "__main__":
