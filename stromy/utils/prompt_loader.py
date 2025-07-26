@@ -252,7 +252,7 @@ def _create_prompt_from_folder(prompt_folder_path: Path, prompt_variables: Dict[
         return None
 
 
-def load_prompts_from_folder(folder_path: str, settings_config: Dict[str, Any] = None) -> Dict[str, Prompt]:
+def load_prompts_from_folder(folder_path: str, config: Dict[str, Any] = None) -> Dict[str, Prompt]:
     """
     Load prompts from a folder structure containing prompt subdirectories.
     
@@ -269,7 +269,7 @@ def load_prompts_from_folder(folder_path: str, settings_config: Dict[str, Any] =
     
     Args:
         folder_path: Path to folder containing prompt subdirectories
-        settings_config: Optional settings configuration containing template_variables
+        config: Optional settings configuration containing template_variables
         
     Returns:
         Dictionary mapping prompt folder names to Prompt objects
@@ -290,7 +290,7 @@ def load_prompts_from_folder(folder_path: str, settings_config: Dict[str, Any] =
     logger.info(f"Loading prompts from folder: {folder_path}")
     
     # Load template variables from config.yaml
-    prompt_variables = _load_template_variables_from_config(settings_config)
+    prompt_variables = _load_template_variables_from_config(config)
     
     prompts = {}
     
