@@ -15,7 +15,8 @@ class ProjectConfig:
     # Basic project settings
     project_name: str
     base_folder: str = "."
-    number_of_prompts: int = 1
+    prompts: List[str] = field(default_factory=lambda: ["prompt_1", "prompt_2", "prompt_3"])
+    config: str = "media_analysis"  # Which config template to use
     
     # Directory structure
     base_directories: List[str] = field(default_factory=lambda: [
@@ -28,30 +29,16 @@ class ProjectConfig:
     
     # Prompt configuration - flattened structure (no subdirectories)
     
-    # Project type configuration
-    project_type: str = "media_analysis"
-    custom_templates: Dict[str, str] = field(default_factory=dict)
-    
     # File encoding
     encoding: str = 'utf-8'
-    
-    # Logging configuration
-    log_level: str = 'INFO'
-    
-    # Supported project types
-    SUPPORTED_PROJECT_TYPES = ["media_analysis", "issue_analysis"]
     
     def __post_init__(self):
         """Validate configuration after initialization."""
         if not self.project_name:
             raise ValueError("project_name cannot be empty")
         
-        if self.number_of_prompts < 1:
-            raise ValueError("number_of_prompts must be at least 1")
-        
-        # Validate project type
-        if self.project_type not in self.SUPPORTED_PROJECT_TYPES:
-            raise ValueError(f"project_type must be one of {self.SUPPORTED_PROJECT_TYPES}, got: {self.project_type}")
+        if not self.prompts or len(self.prompts) < 1:
+            raise ValueError("prompts list cannot be empty")
     
     @property
     def root_path(self) -> Path:
@@ -66,9 +53,8 @@ class ProjectConfig:
     def get_prompt_directories(self) -> List[str]:
         """Generate list of prompt directories to create."""
         directories = []
-        for i in range(self.number_of_prompts):
-            prompt_letter = chr(97 + i)  # 97 is ASCII for 'a'
-            directories.append(str(Path('prompts') / f'{prompt_letter}_prompt'))
+        for prompt_name in self.prompts:
+            directories.append(str(Path('prompts') / prompt_name))
         return directories
     
     def get_all_directories(self) -> List[str]:
@@ -79,19 +65,18 @@ class ProjectConfig:
         """Get list of template files to create."""
         files = []
         
-        # Add project-specific settings file based on project type
+        # Add config file using the specified config template
         files.append((
-            'settings.yaml',
-            self.templates_path / 'config' / f'{self.project_type}.yaml'
+            'config.yaml',
+            self.templates_path / 'config' / f'{self.config}.yaml'
         ))
         
         # Add prompt template files
-        for i in range(self.number_of_prompts):
-            prompt_letter = chr(97 + i)
+        for prompt_name in self.prompts:
             template_letter = '1'  # Use '1_prompt' template for all prompts
             
             template_base = self.templates_path / 'prompts' / f'{template_letter}_prompt'
-            prompt_base = Path('prompts') / f'{prompt_letter}_prompt'
+            prompt_base = Path('prompts') / prompt_name
             
             files.extend([
                 (str(prompt_base / 'response_format.py'), template_base / 'response_format.py'),
@@ -140,12 +125,10 @@ class ProjectConfig:
         return {
             'project_name': self.project_name,
             'base_folder': self.base_folder,
-            'number_of_prompts': self.number_of_prompts,
+            'prompts': self.prompts,
+            'config': self.config,
             'base_directories': self.base_directories,
-            'project_type': self.project_type,
-            'custom_templates': self.custom_templates,
-            'encoding': self.encoding,
-            'log_level': self.log_level
+            'encoding': self.encoding
         }
 
 
@@ -201,11 +184,30 @@ def load_config_from_file(config_path: str) -> ProjectConfig:
 
 
 def save_config_to_file(config: ProjectConfig, config_path: str) -> None:
-    """Save configuration to a file."""
-    import yaml
-    
+    """Save configuration to a file with proper formatting and comments."""
     config_file = Path(config_path)
     config_file.parent.mkdir(parents=True, exist_ok=True)
     
+    # Create formatted YAML content with comments
+    yaml_content = f"""# Project configuration for Stromy
+project_name: {config.project_name}
+base_folder: {config.base_folder}
+
+# Prompt folder names to add to the project
+prompts:
+{_format_yaml_list(config.prompts)}
+
+# Base directories to store raw, loaded, output, intermediate output, and database files
+base_directories:
+{_format_yaml_list(config.base_directories)}
+
+encoding: {config.encoding}
+"""
+    
     with open(config_file, 'w', encoding='utf-8') as f:
-        yaml.dump(config.to_dict(), f, default_flow_style=False, indent=2)
+        f.write(yaml_content)
+
+
+def _format_yaml_list(items: List[str], indent: str = "  ") -> str:
+    """Format a list of items as YAML list with proper indentation."""
+    return '\n'.join(f"{indent}- {item}" for item in items)

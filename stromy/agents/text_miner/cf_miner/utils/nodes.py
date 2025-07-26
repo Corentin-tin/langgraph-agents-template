@@ -44,7 +44,7 @@ def process_single_file_prompt(model, filename, prompt_name, prompt):
                 # 1. First try document metadata
                 if key in document.metadata and document.metadata[key]:
                     template_vars[key] = document.metadata[key]
-                # 2. Fall back to template variables from settings.yaml
+                # 2. Fall back to template variables from config.yaml
                 elif key in prompt.prompt_variables:
                     template_vars[key] = prompt.prompt_variables[key]
                     logger.debug(f"Using template variable for '{key}': {prompt.prompt_variables[key]}")

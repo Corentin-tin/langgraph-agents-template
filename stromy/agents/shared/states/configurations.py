@@ -16,7 +16,7 @@ class BaseAgentConfiguration(TypedDict):
     
     # Prompt parameters
     prompt_folder: str
-    template_variables: Optional[Dict[str, Any]]  # Template variables from settings.yaml
+    template_variables: Optional[Dict[str, Any]]  # Template variables from config.yaml
     
     # Model parameters
     model: str

@@ -13,7 +13,7 @@ class Prompt(BaseModel):
     prompt_template: ChatPromptTemplate
     keys: List[str]
     response_format: Any  # BaseModel class, not instance
-    prompt_variables: Dict[str, Any] = {}  # Template variables from settings.yaml
+    prompt_variables: Dict[str, Any] = {}  # Template variables from config.yaml
 
     class Config:
         arbitrary_types_allowed = True
@@ -67,7 +67,7 @@ def _load_response_format_from_file(response_format_path: Path) -> Optional[Base
 
 def _load_template_variables_from_settings(settings_config: Dict[str, Any] = None) -> Dict[str, Any]:
     """
-    Load template variables from settings.yaml configuration.
+    Load template variables from config.yaml configuration.
     
     Args:
         settings_config: Settings configuration containing template_variables
@@ -85,10 +85,10 @@ def _load_template_variables_from_settings(settings_config: Dict[str, Any] = Non
     
     template_variables = settings_config['prompts'].get('template_variables', {})
     if template_variables:
-        logger.info(f"Loaded {len(template_variables)} template variables from settings.yaml")
+        logger.info(f"Loaded {len(template_variables)} template variables from config.yaml")
         logger.debug(f"Template variables: {list(template_variables.keys())}")
     else:
-        logger.debug("No template_variables found in settings.yaml")
+        logger.debug("No template_variables found in config.yaml")
     
     return template_variables
 
@@ -99,7 +99,7 @@ def _create_prompt_from_folder(prompt_folder_path: Path, prompt_variables: Dict[
     
     Args:
         prompt_folder_path: Path to folder containing system.txt, human.txt, response_format.py
-        prompt_variables: Dictionary of template variables from settings.yaml
+        prompt_variables: Dictionary of template variables from config.yaml
         
     Returns:
         Prompt object or None if creation fails
@@ -190,7 +190,7 @@ def load_prompts_from_folder(folder_path: str, settings_config: Dict[str, Any] =
     
     logger.info(f"Loading prompts from folder: {folder_path}")
     
-    # Load template variables from settings.yaml
+    # Load template variables from config.yaml
     prompt_variables = _load_template_variables_from_settings(settings_config)
     
     prompts = {}
