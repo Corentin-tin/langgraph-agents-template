@@ -1,11 +1,91 @@
 import logging
+import ast
 import importlib.util
 from pathlib import Path
-from typing import List, Optional, Any, Dict
+from typing import List, Optional, Any, Dict, Set
 from pydantic import BaseModel
 from langchain_core.prompts.chat import ChatPromptTemplate
 
 logger = logging.getLogger(__name__)
+
+
+# Safe AST node types for response format validation
+SAFE_AST_NODES: Set[type] = {
+    ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef,
+    ast.Return, ast.Assign, ast.AnnAssign, ast.AugAssign,
+    ast.For, ast.AsyncFor, ast.While, ast.If, ast.With, ast.AsyncWith,
+    ast.Raise, ast.Try, ast.Assert, ast.Import, ast.ImportFrom,
+    ast.Global, ast.Nonlocal, ast.Expr, ast.Pass, ast.Break, ast.Continue,
+    ast.BoolOp, ast.NamedExpr, ast.BinOp, ast.UnaryOp, ast.Lambda,
+    ast.IfExp, ast.Dict, ast.Set, ast.ListComp, ast.SetComp,
+    ast.DictComp, ast.GeneratorExp, ast.Await, ast.Yield, ast.YieldFrom,
+    ast.Compare, ast.Call, ast.FormattedValue, ast.JoinedStr,
+    ast.Constant, ast.Attribute, ast.Subscript, ast.Starred,
+    ast.Name, ast.List, ast.Tuple, ast.Slice,
+    ast.Load, ast.Store, ast.Del,
+    ast.And, ast.Or,
+    ast.Add, ast.Sub, ast.Mult, ast.MatMult, ast.Div, ast.Mod,
+    ast.Pow, ast.LShift, ast.RShift, ast.BitOr, ast.BitXor, ast.BitAnd,
+    ast.FloorDiv, ast.Invert, ast.Not, ast.UAdd, ast.USub,
+    ast.Eq, ast.NotEq, ast.Lt, ast.LtE, ast.Gt, ast.GtE,
+    ast.Is, ast.IsNot, ast.In, ast.NotIn,
+    ast.comprehension, ast.ExceptHandler, ast.arguments,
+    ast.arg, ast.keyword, ast.alias, ast.withitem
+}
+
+# Allowed import modules for response format files
+ALLOWED_IMPORTS: Set[str] = {
+    'typing', 'pydantic', 'datetime', 'enum', 'decimal', 'uuid',
+    'typing_extensions', 'collections', 'dataclasses'
+}
+
+# Dangerous function calls to reject
+DANGEROUS_CALLS: Set[str] = {
+    'exec', 'eval', 'compile', '__import__', 'open', 'input',
+    'getattr', 'setattr', 'delattr', 'hasattr', 'globals', 'locals',
+    'vars', 'dir', 'breakpoint', 'exit', 'quit'
+}
+
+
+def _validate_ast_safety(tree: ast.AST, filename: str) -> bool:
+    """
+    Validate that an AST tree contains only safe operations.
+    
+    Args:
+        tree: AST tree to validate
+        filename: Filename for error reporting
+        
+    Returns:
+        True if safe, False otherwise
+    """
+    for node in ast.walk(tree):
+        # Check for unsafe node types
+        if type(node) not in SAFE_AST_NODES:
+            logger.error(f"Unsafe AST node type {type(node).__name__} found in {filename}")
+            return False
+            
+        # Check for dangerous imports
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                if alias.name not in ALLOWED_IMPORTS:
+                    logger.error(f"Disallowed import '{alias.name}' found in {filename}")
+                    return False
+                    
+        elif isinstance(node, ast.ImportFrom):
+            if node.module and node.module not in ALLOWED_IMPORTS:
+                logger.error(f"Disallowed import from '{node.module}' found in {filename}")
+                return False
+                
+        # Check for dangerous function calls
+        elif isinstance(node, ast.Call):
+            if isinstance(node.func, ast.Name) and node.func.id in DANGEROUS_CALLS:
+                logger.error(f"Dangerous function call '{node.func.id}' found in {filename}")
+                return False
+            elif isinstance(node.func, ast.Attribute) and node.func.attr in DANGEROUS_CALLS:
+                logger.error(f"Dangerous method call '{node.func.attr}' found in {filename}")
+                return False
+                
+    return True
 
 
 class Prompt(BaseModel):
@@ -22,6 +102,7 @@ class Prompt(BaseModel):
 def _load_response_format_from_file(response_format_path: Path) -> Optional[BaseModel]:
     """
     Dynamically import and extract BaseModel from response_format.py file.
+    Validates file safety using AST parsing before execution.
     
     Args:
         response_format_path: Path to the response_format.py file
@@ -34,6 +115,24 @@ def _load_response_format_from_file(response_format_path: Path) -> Optional[Base
         return None
     
     try:
+        # Read and parse file content for safety validation
+        with open(response_format_path, 'r', encoding='utf-8') as f:
+            file_content = f.read()
+        
+        # Parse AST and validate safety
+        try:
+            tree = ast.parse(file_content, filename=str(response_format_path))
+        except SyntaxError as e:
+            logger.error(f"Syntax error in {response_format_path}: {e}")
+            return None
+            
+        if not _validate_ast_safety(tree, str(response_format_path)):
+            logger.error(f"Security validation failed for {response_format_path}")
+            return None
+            
+        logger.info(f"AST validation passed for {response_format_path}")
+        
+        # Safe to proceed with dynamic loading
         spec = importlib.util.spec_from_file_location("response_format", response_format_path)
         if spec is None or spec.loader is None:
             logger.error(f"Could not load spec for {response_format_path}")
