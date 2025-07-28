@@ -1,13 +1,18 @@
-"""LangGraph agent for context free extraction with parallel processing.
+"""
+LangGraph agent for context free extraction with parallel processing.
 
-Iterates through files in a specified folder and extracts information
-following a structured specification.
+This module defines a LangGraph StateGraph that iterates through files in a specified 
+folder and extracts information following a structured specification. The agent uses
+proper LangGraph typing and follows the framework's best practices for state management
+and node function signatures.
 """
 
 import logging
-
 from typing import Any, Dict, List, Optional
+
 from langgraph.graph import StateGraph, END
+from langgraph.graph.graph import CompiledGraph
+from langchain_core.runnables import RunnableConfig
 
 from .utils.state import (
     CFMinerState as State,
@@ -20,11 +25,11 @@ from .utils.nodes import (
     extract_to_database,
 )
 
-
 # Initialize logger
 logger = logging.getLogger(__name__)
 
-cf_miner = (
+# Define the CF Miner graph with proper LangGraph typing
+cf_miner: CompiledGraph = (
     StateGraph(State, config_schema=Configuration)
     .add_node("initialize_files_list", initialize_files_list)
     .add_node("initialize_prompt_template", initialize_prompt_template)
@@ -35,7 +40,7 @@ cf_miner = (
     .add_edge("initialize_prompt_template", "extract_from_documents")
     .add_edge("extract_from_documents", "extract_to_database")
     .add_edge("extract_to_database", END)
-    .compile(name="Document Processing Agent")
+    .compile(name="CF Miner Agent")
 )
 
 
@@ -53,14 +58,17 @@ def invoke_graph(
     visualize: bool = False,
 ) -> Dict[str, Any]:
     """
-    Function to invoke the graph with specified parameters.
+    Invoke the CF Miner graph with specified parameters using proper LangGraph configuration.
+    
+    This function provides a convenient interface to execute the CF Miner agent with
+    type-safe configuration parameters that match the CFMinerConfiguration schema.
     
     Args:
         folder_path: Path to folder containing files to process
         prompt_folder: Path to folder containing prompt templates
         recursive: Whether to include files in subfolders
         file_extensions: List of file extensions to include (e.g., ["txt", "md"])
-        model: Model to use for processing
+        model: Model to use for processing (default: "gpt-4o-mini")
         model_temperature: Temperature for the LLM (0-1)
         max_workers: Number of parallel workers for API calls (default: 1 for sequential)
         output_folder: Path where CSV files will be saved (default: None)
@@ -69,9 +77,13 @@ def invoke_graph(
         visualize: Whether to generate schema visualization for the extracted database (default: False)
         
     Returns:
-        Dictionary containing processing results
+        Dictionary containing processing results from the agent execution
+        
+    Raises:
+        Exception: If the graph execution fails due to configuration or processing errors
     """
-    config = {
+    # Build LangGraph configuration following the RunnableConfig pattern
+    config: RunnableConfig = {
         "configurable": {
             "folder_path": folder_path,
             "recursive": recursive,
@@ -87,4 +99,14 @@ def invoke_graph(
         }
     }
     
-    return cf_miner.invoke({}, config)
+    # Initialize empty state (state will be populated by nodes)
+    initial_state: State = {}
+    
+    try:
+        logger.info(f"Invoking CF Miner agent with folder: {folder_path}, prompts: {prompt_folder}")
+        result = cf_miner.invoke(initial_state, config)
+        logger.info("CF Miner agent execution completed successfully")
+        return result
+    except Exception as e:
+        logger.error(f"CF Miner agent execution failed: {str(e)}")
+        raise

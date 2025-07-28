@@ -1,25 +1,35 @@
 """
 Agent-specific node functions for CF Miner.
 
-This module imports shared node functions and contains CF Miner-specific processing logic.
+This module imports shared node functions and contains CF Miner-specific processing logic
+following LangGraph best practices for type safety and node function signatures.
 """
 
 import logging
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from typing import Dict, Any
-from .state import CFMinerState
+from typing import Dict, Any, Tuple, List, Optional, Union
+from langchain_core.language_models import BaseChatModel
+from langchain_core.runnables import RunnableConfig
+
+from .state import CFMinerState, CFMinerConfiguration
 from stromy.agents.shared.nodes import (
     initialize_files_list,
     initialize_prompt_template,
     extract_to_database
 )
 from stromy.utils.document_loading import load_document_with_metadata
+from stromy.utils.prompt_loader import Prompt
 from langchain import chat_models
 
 logger = logging.getLogger(__name__)
 
 
-def process_single_file_prompt(model, filename, prompt_name, prompt):
+def process_single_file_prompt(
+    model: BaseChatModel, 
+    filename: str, 
+    prompt_name: str, 
+    prompt: Prompt
+) -> Tuple[str, str, Optional[Any], Optional[str], List[str]]:
     """Process a single file with a single prompt - designed for parallel execution."""
     logger.debug(f"Processing file '{filename}' with prompt '{prompt_name}'")
     
@@ -75,7 +85,7 @@ def process_single_file_prompt(model, filename, prompt_name, prompt):
         return (filename, prompt_name, None, str(e), [])
 
 
-def extract_from_documents(state: CFMinerState, config: Dict[str, Any]) -> Dict[str, Any]:
+def extract_from_documents(state: CFMinerState, config: RunnableConfig) -> Dict[str, Any]:
     """Extract structured data from documents using prompts and LLMs."""
     configuration = config.get("configurable", {})
     model_name = configuration.get("model", "gpt-4o-mini")
