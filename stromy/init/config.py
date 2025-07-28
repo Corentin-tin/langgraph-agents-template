@@ -3,7 +3,7 @@
 import logging
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List, Optional, Any
+from typing import Dict, List, Any
 
 logger = logging.getLogger(__name__)
 
@@ -16,7 +16,7 @@ class ProjectConfig:
     project_name: str
     base_folder: str = "."
     prompts: List[str] = field(default_factory=lambda: ["prompt_1", "prompt_2", "prompt_3"])
-    config: str = "media_analysis"  # Which config template to use
+    config: str = "config"  # Which config template to use
     
     # Directory structure
     base_directories: List[str] = field(default_factory=lambda: [
@@ -192,6 +192,9 @@ def save_config_to_file(config: ProjectConfig, config_path: str) -> None:
     yaml_content = f"""# Project configuration for Stromy
 project_name: {config.project_name}
 base_folder: {config.base_folder}
+
+# Config template to use from stromy/init/templates/config/
+config: {config.config}
 
 # Prompt folder names to add to the project
 prompts:
