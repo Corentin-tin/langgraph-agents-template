@@ -51,7 +51,7 @@ def cmd_init(args) -> int:
                 project_name=args.name,
                 base_folder=args.base_folder,
                 prompts=args.prompts if args.prompts else ["prompt_1", "prompt_2", "prompt_3"],
-                config=args.config_template if args.config_template else "media_analysis"
+                config=args.config_template if args.config_template else "config"
             )
         
         # Validate configuration
@@ -138,7 +138,7 @@ def cmd_config(args) -> int:
                 project_name=args.name,
                 base_folder=args.base_folder,
                 prompts=args.prompts if args.prompts else ["prompt_1", "prompt_2", "prompt_3"],
-                config=args.config_template if args.config_template else "media_analysis"
+                config=args.config_template if args.config_template else "config"
             )
             save_config_to_file(config, args.output)
             logger.info(f"Configuration created: {args.output}")
@@ -199,7 +199,7 @@ stromy process-docs --input workspaces/projects/project_name/input_raw --output 
     init_parser.add_argument('--name', help='Project name (required unless using --config)')
     init_parser.add_argument('--base-folder', default='.', help='Base folder for project (default: .)')
     init_parser.add_argument('--prompts', nargs='+', help='List of prompt folder names (default: prompt_1 prompt_2 prompt_3)')
-    init_parser.add_argument('--config-template', help='Config template to use (default: media_analysis)')
+    init_parser.add_argument('--config-template', help='Config template to use (default: config)')
     init_parser.add_argument('--config', help='Load configuration from YAML file')
     init_parser.add_argument('--save-config', help='Save configuration to YAML file')
     init_parser.add_argument('--dry-run', action='store_true', help='Show what would be created without creating')
@@ -224,7 +224,7 @@ stromy process-docs --input workspaces/projects/project_name/input_raw --output 
     create_parser.add_argument('--name', required=True, help='Project name')
     create_parser.add_argument('--base-folder', default='.', help='Base folder')
     create_parser.add_argument('--prompts', nargs='+', help='List of prompt folder names (default: prompt_1 prompt_2 prompt_3)')
-    create_parser.add_argument('--config-template', help='Config template to use (default: media_analysis)')
+    create_parser.add_argument('--config-template', help='Config template to use (default: config)')
     create_parser.add_argument('--output', required=True, help='Output configuration file')
     
     # Config: validate

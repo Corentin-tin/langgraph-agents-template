@@ -125,7 +125,8 @@ def main() -> None:
     config = ProjectConfig(
         project_name="iterator_test",
         base_folder=".",
-        prompts=["prompt_1", "prompt_2", "prompt_3"]
+        prompts=["prompt_1", "prompt_2", "prompt_3"],
+        config="config"  # Use default config template
     )
     create_project_structure(config)
 
