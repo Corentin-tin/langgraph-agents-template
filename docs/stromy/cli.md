@@ -11,7 +11,13 @@ The Stromy CLI is organized around three main subcommands:
 ## Installation
 
 ```bash
-pip install stromy # pip install git+https://github.com/Corentin-tin/Stromy.git
+# Recommended: Clone and install with uv
+git clone https://github.com/Corentin-tin/Stromy.git
+cd Stromy
+uv sync --all-extras
+
+# Alternative: Direct install
+uv pip install git+https://github.com/Corentin-tin/Stromy.git
 ```
 
 ## Overview

@@ -24,14 +24,23 @@ Stromy is a comprehensive framework for developing LangGraph-based AI report and
 
 ### Installation and Setup
 ```bash
+# Create virtual environment and install all dependencies (recommended)
+uv sync --all-extras
+
 # Install in development mode
-pip install -e .
+uv pip install -e .
 
 # Install with all optional dependencies
-pip install -e .[full]
+uv pip install -e .[full]
 
 # Install specific feature sets
-pip install -e .[document-processing,config,langgraph,schema-viz]
+uv pip install -e .[document-processing,config,langgraph,schema-viz]
+
+# Create virtual environment
+uv venv
+source .venv/bin/activate  # On Unix/macOS
+# or
+.venv\Scripts\activate     # On Windows
 ```
 
 ### Testing
@@ -238,6 +247,8 @@ stromy/
 
 ## Development Environment
 
-- For development we use a conda env named stromy_dev (stromy otherwise but first propose the stromy_dev env)
+- **Recommended**: Use uv for fast dependency management: `uv sync --all-extras`
+- **Alternative**: Use conda env named stromy_dev if preferred
 
-- Use `source ~/miniconda3/etc/profile.d/conda.sh && conda activate stromy_dev` to activate the development environment before running commands
+- **With uv**: Use `uv sync --all-extras` to install all dependencies
+- **With conda**: Use `source ~/miniconda3/etc/profile.d/conda.sh && conda activate stromy_dev` to activate the development environment before running commands
