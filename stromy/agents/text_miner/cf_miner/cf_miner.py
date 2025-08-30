@@ -11,7 +11,7 @@ import logging
 from typing import Any, Dict, List, Optional
 
 from langgraph.graph import StateGraph, END
-from langgraph.graph.graph import CompiledGraph
+from langgraph.graph.state import CompiledStateGraph
 from langchain_core.runnables import RunnableConfig
 
 from .utils.state import (
@@ -29,7 +29,7 @@ from .utils.nodes import (
 logger = logging.getLogger(__name__)
 
 # Define the CF Miner graph with proper LangGraph typing
-cf_miner: CompiledGraph = (
+cf_miner: CompiledStateGraph = (
     StateGraph(State, config_schema=Configuration)
     .add_node("initialize_files_list", initialize_files_list)
     .add_node("initialize_prompt_template", initialize_prompt_template)

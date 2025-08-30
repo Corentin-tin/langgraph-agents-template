@@ -41,7 +41,11 @@ config = [
 
 # LangGraph integration
 langgraph = [
-    "langgraph-cli[inmem]>=0.4.0",
+    "langgraph>=0.6.6",
+    "langgraph-api>=0.4.7",
+    "langgraph-cli>=0.4.0",
+    "langgraph-checkpoint>=2.1.0",
+    "langgraph-sdk>=0.2.4",
     "langchain-community>=0.3.0",
     "langchain-openai>=0.3.0"
 ]
