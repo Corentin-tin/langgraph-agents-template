@@ -35,9 +35,11 @@ stromy/agents/
 ### Shared Components Philosophy
 
 - **Reuse over Reinvention**: Leverage existing utilities from `stromy/utils/`
-- **Consistency**: Follow established patterns across all agents
+- **Consistency**: Follow established patterns across all agents  
 - **Modularity**: Build composable components that can be shared
 - **Dynamic Prompts**: **NEVER hardcode prompts in code** - always use prompt files in `prompts/` subfolders
+- **Simplicity First**: Use direct library functions instead of creating custom wrappers
+- **Standard Formats**: Follow LangGraph conventions (e.g., `provider:model` format)
 
 ## Agent Structure Requirements
 
@@ -55,7 +57,7 @@ agent_name/
 │   └── main_prompt/   # Default prompt folder (required)
 │       ├── system.txt # System message (required)
 │       ├── human.txt  # Human message (optional)
-│       └── response_format.py # Pydantic schemas (optional)
+│       └── response_format.py # Pydantic schemas (required for structured output)
 └── graph.py          # Graph definition (required)
 ```
 
@@ -101,9 +103,9 @@ class [AgentName]Context:
     )
 
     model: Annotated[str, {"__template_metadata__": {"kind": "llm"}}] = field(
-        default="openai/gpt-4",
+        default="openai:gpt-4.1",
         metadata={
-            "description": "The language model to use. Format: provider/model-name."
+            "description": "The language model to use. Format: provider:model-name."
         },
     )
 
@@ -132,22 +134,16 @@ class [AgentName]Context:
                 self.prompt_folder_path
             )
         except Exception as e:
-            # Try fallback folder if primary fails
-            fallback_path = str(Path(__file__).parent / "prompts")
-            if self.prompt_folder_path != fallback_path:
-                try:
-                    self.prompts = await load_all_prompts_from_subfolders(fallback_path)
-                except Exception as fallback_error:
-                    raise RuntimeError(
-                        f"Failed to load prompts from both '{self.prompt_folder_path}' "
-                        f"and fallback '{fallback_path}': {e}, {fallback_error}"
-                    )
-            else:
-                raise RuntimeError(f"Failed to load prompts: {e}")
+            raise RuntimeError(
+                f"Failed to load prompts from '{self.prompt_folder_path}': {e}. "
+                f"Ensure the prompts folder exists and contains required prompt files."
+            )
         
+        # Strict requirement - no fallbacks
         if "main_prompt" not in self.prompts:
             raise RuntimeError(
-                f"No 'main_prompt' found in prompts folder '{self.prompt_folder_path}'"
+                f"Required prompt 'main_prompt' not found in '{self.prompt_folder_path}'. "
+                f"Create prompts/main_prompt/ with system.txt and other required files."
             )
         self._prompts_loaded = True
 ```
@@ -196,7 +192,8 @@ from langgraph.runtime import Runtime
 from .context import [AgentName]Context
 from .state import [AgentName]State
 from .tools import TOOLS
-from .utils import load_chat_model
+# Import init_chat_model directly instead of custom wrappers
+from langchain.chat_models import init_chat_model
 
 logger = logging.getLogger(__name__)
 
@@ -208,8 +205,8 @@ async def call_model(
     # Ensure prompts are loaded
     await runtime.context.ensure_prompts_loaded()
     
-    # Initialize model with tools
-    model = load_chat_model(runtime.context.model).bind_tools(TOOLS)
+    # Initialize model with tools (use direct LangChain function)
+    model = init_chat_model(runtime.context.model).bind_tools(TOOLS)
 
     # Prepare template variables
     template_vars = {
@@ -293,17 +290,17 @@ Helper functions specific to the agent:
 ```python
 """Utility functions for the [Agent Name]."""
 
-from langchain.chat_models import init_chat_model
-from langchain_core.language_models import BaseChatModel
+# Only include truly agent-specific utility functions here
+# Avoid creating simple wrapper functions - use library functions directly
 
+def format_documents(docs: list) -> str:
+    """Format documents for display - this is a legitimate utility."""
+    return "\n".join(f"Doc {i}: {doc.content}" for i, doc in enumerate(docs))
 
-def load_chat_model(fully_specified_name: str) -> BaseChatModel:
-    """Load a chat model from a fully specified name."""
-    provider, model = fully_specified_name.split("/", maxsplit=1)
-    return init_chat_model(model, model_provider=provider)
-
-
-# Add agent-specific utility functions here
+# Examples of what NOT to put here:
+# - Model loading functions (use init_chat_model directly)  
+# - Simple message text extraction (use message.content directly)
+# - Basic type conversions (use built-in functions)
 ```
 
 #### 6. `graph.py`
@@ -692,6 +689,28 @@ In `prompts/main_prompt/`:
 
 **⚠️ CRITICAL: Never hardcode prompts in your code. Always use the prompts subfolder and `stromy.utils.prompt_loader`**
 
+### Structured Output Guidelines
+
+When using structured output (like `.with_structured_output()`), always define Pydantic models in the appropriate `response_format.py` file:
+
+```python
+# prompts/query_prompt/response_format.py
+from langchain_core.pydantic_v1 import BaseModel, Field
+
+class SearchQuery(BaseModel):
+    """Search query for document retrieval."""
+    query: str = Field(..., description="A focused search query")
+
+# In nodes.py - import from prompt structure
+from ..prompts.query_prompt.response_format import SearchQuery
+model = init_chat_model(runtime.context.model).with_structured_output(SearchQuery)
+```
+
+**Benefits:**
+- **Proper Organization**: Pydantic models belong with their prompts
+- **Version Control**: Models change with prompts, not code logic
+- **Reusability**: Models can be shared across prompt variations
+
 ## Examples and Templates
 
 ### React Agent Pattern
@@ -714,8 +733,8 @@ async def data_extraction_tool(text: str, schema: str) -> dict:
     """Extract structured data from text using specified schema."""
     runtime = get_runtime(AgentContext)
     
-    # Use configured model
-    model = load_chat_model(runtime.context.model)
+    # Use configured model (direct initialization)
+    model = init_chat_model(runtime.context.model)
     
     # Process extraction
     result = await model.ainvoke([
@@ -811,7 +830,7 @@ async def multi_step_processor(
 3. **Hardcoded Configuration**:
    ```python
    # DON'T: Hardcode values
-   model = "gpt-4"  # Should use runtime.context.model
+   model = "gpt-4"  # Should use init_chat_model(runtime.context.model)
    ```
 
 4. **Missing Error Handling**:
@@ -836,22 +855,72 @@ async def multi_step_processor(
    ```python
    # DON'T: Hardcode prompts in your code
    system_message = "You are a helpful assistant..."  # Hardcoded
+   prompt = ChatPromptTemplate.from_messages([("system", "You are...")])  # Hardcoded
    
-   # DO: Use prompt files and dynamic loading
+   # DON'T: Use fallback prompts in code
+   if "query_prompt" not in prompts:
+       prompt = ChatPromptTemplate.from_messages([...])  # Fallback
+   
+   # DO: Use prompt files and dynamic loading with strict requirements
    await runtime.context.ensure_prompts_loaded()
+   if "main_prompt" not in runtime.context.prompts:
+       raise RuntimeError("Required prompt 'main_prompt' not found")
    prompt = runtime.context.prompts["main_prompt"]
    messages = prompt.prompt_template.format_messages(**template_vars)
    ```
+
+7. **Creating Unnecessary Abstractions**:
+   ```python
+   # DON'T: Create wrapper functions for simple operations
+   def get_message_text(msg): return msg.content  # Unnecessary
+   def load_model(name): return init_chat_model(name)  # Unnecessary
+   
+   # DO: Use library functions directly
+   text = message.content
+   model = init_chat_model("openai:gpt-4.1")
+   ```
+
+## Code Simplicity Principles
+
+### When to Avoid Custom Functions
+
+**Don't create wrapper functions for:**
+- Simple attribute access: Use `message.content` instead of `get_message_text(message)`
+- Library initialization: Use `init_chat_model("openai:gpt-4.1")` directly
+- Basic type operations: Use built-in functions instead of custom converters
+- Configuration parsing: Use standard string operations for simple cases
+
+### Keep It Simple Guidelines
+
+1. **Use Standard Library Functions**: Prefer well-known library patterns over custom abstractions
+2. **Direct Access**: Access object attributes directly instead of through helper functions
+3. **Clear Dependencies**: Make external dependencies visible rather than hiding them
+4. **Minimal Abstraction**: Only create functions when they provide genuine value
+
+### When Custom Functions Are Appropriate
+
+- **Domain-specific formatting**: Complex document formatting logic
+- **Multi-step operations**: Functions that combine several related operations
+- **Business logic**: Agent-specific decision making or processing
+- **Error handling**: Functions that add meaningful error handling or validation
 
 ## Conclusion
 
 These guidelines provide a comprehensive framework for developing high-quality LangGraph agents within the Stromy ecosystem. By following these patterns and practices, you'll create maintainable, efficient, and consistent agents that integrate seamlessly with the broader Stromy framework.
 
+**Key Principles:**
+- **Simplicity First**: Use direct library functions when possible
+- **Standard Formats**: Follow LangGraph conventions (`provider:model`)  
+- **Strict Requirements**: No fallbacks for missing prompts or configurations
+- **Proper Organization**: Pydantic models in `response_format.py`, not in code
+- **Clear Errors**: Provide helpful error messages when setup is incorrect
+
 Remember to:
 - Always test your agents thoroughly
 - Follow the established patterns
-- Leverage existing utilities
+- Leverage existing utilities without over-abstracting them
 - Document your implementations
 - Consider error cases and edge conditions
+- Keep code simple and readable
 
-For questions or clarifications, refer to the existing React Agent implementation as a reference example.
+For questions or clarifications, refer to the existing React Agent and Retrieval Agent implementations as reference examples.

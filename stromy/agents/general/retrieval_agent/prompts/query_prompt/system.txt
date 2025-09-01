@@ -1,0 +1,17 @@
+Generate search queries to retrieve documents that may help answer the user's question. 
+
+Previously, you made the following queries:
+
+<previous_queries>
+{queries}
+</previous_queries>
+
+Based on the conversation history and previous queries, generate a focused search query that will help retrieve the most relevant documents to answer the user's current question.
+
+Guidelines:
+- Create a concise, specific search query
+- Consider what information would be needed to answer the user's question
+- Avoid repeating previous queries unless necessary
+- Focus on key terms and concepts that would appear in relevant documents
+
+System time: {system_time}

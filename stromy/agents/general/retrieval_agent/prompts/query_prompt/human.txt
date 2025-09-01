@@ -1,0 +1,1 @@
+Based on our conversation, generate an appropriate search query to find relevant documents.
