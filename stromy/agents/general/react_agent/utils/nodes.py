@@ -1,5 +1,6 @@
 """Node functions for the React Agent."""
 
+import logging
 from datetime import UTC, datetime
 from typing import Dict, List, Literal, cast
 
@@ -11,6 +12,8 @@ from .context import ReactAgentContext
 from .state import ReactAgentState
 from .tools import TOOLS
 from .utils import load_chat_model
+
+logger = logging.getLogger(__name__)
 
 
 async def call_model(
@@ -27,24 +30,35 @@ async def call_model(
     Returns:
         dict: A dictionary containing the model's response message.
     """
+    # Ensure prompts are loaded asynchronously
+    await runtime.context.ensure_prompts_loaded()
+    
     # Initialize the model with tool binding. Change the model or add more tools here.
     model = load_chat_model(runtime.context.model).bind_tools(TOOLS)
 
-    # Format the system prompt. Customize this to change the agent's behavior.
-    system_message = runtime.context.system_prompt.format(
-        system_time=datetime.now(tz=UTC).isoformat()
-    )
+    # Prepare template variables
+    template_vars = {
+        "system_time": datetime.now(tz=UTC).isoformat()
+    }
+    
+    # Format messages using the main_prompt template
+    prompt = runtime.context.prompts["main_prompt"]
+    formatted_messages = prompt.prompt_template.format_messages(**template_vars)
+    
+    # Add conversation messages to the formatted messages
+    all_messages = formatted_messages + state["messages"]
+    
+    # Log the formatted messages for visibility
+    logger.info(f"Using formatted messages with {len(formatted_messages)} template messages")
 
     # Get the model's response
     response = cast(
         AIMessage,
-        await model.ainvoke(
-            [{"role": "system", "content": system_message}, *state.messages]
-        ),
+        await model.ainvoke(all_messages),
     )
 
     # Handle the case when it's the last step and the model still wants to use a tool
-    if state.is_last_step and response.tool_calls:
+    if state["is_last_step"] and response.tool_calls:
         return {
             "messages": [
                 AIMessage(
@@ -69,7 +83,7 @@ def route_model_output(state: ReactAgentState) -> Literal["__end__", "tools"]:
     Returns:
         str: The name of the next node to call ("__end__" or "tools").
     """
-    last_message = state.messages[-1]
+    last_message = state["messages"][-1]
     if not isinstance(last_message, AIMessage):
         raise ValueError(
             f"Expected AIMessage in output edges, but got {type(last_message).__name__}"

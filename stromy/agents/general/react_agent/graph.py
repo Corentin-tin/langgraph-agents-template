@@ -8,7 +8,7 @@ capable of using tools to answer questions and perform tasks.
 import logging
 from langgraph.graph import StateGraph
 
-from .utils.state import ReactAgentState, ReactAgentInputState
+from .utils.state import ReactAgentState
 from .utils.context import ReactAgentContext
 from .utils.nodes import call_model, route_model_output, tools_node
 
@@ -16,7 +16,7 @@ from .utils.nodes import call_model, route_model_output, tools_node
 logger = logging.getLogger(__name__)
 
 # Define the React Agent graph
-builder = StateGraph(ReactAgentState, input_schema=ReactAgentInputState, context_schema=ReactAgentContext)
+builder = StateGraph(ReactAgentState, context_schema=ReactAgentContext)
 
 # Define the two nodes we will cycle between
 builder.add_node(call_model)

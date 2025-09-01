@@ -117,5 +117,8 @@ stromy = [
     "init/templates/**/*",
     "init/templates/**/*.txt",
     "init/templates/**/*.py",
-    "init/templates/**/*.yaml"
+    "init/templates/**/*.yaml",
+    "agents/**/prompts/**/*",
+    "agents/**/prompts/**/*.txt",
+    "agents/**/prompts/**/*.py"
 ]

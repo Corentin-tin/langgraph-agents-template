@@ -1,5 +1,6 @@
 import logging
 import ast
+import asyncio
 import importlib.util
 from pathlib import Path
 from typing import List, Optional, Any, Dict, Set
@@ -7,6 +8,14 @@ from pydantic import BaseModel
 from langchain_core.prompts.chat import ChatPromptTemplate
 
 logger = logging.getLogger(__name__)
+
+
+async def _async_read_file(file_path: Path) -> str:
+    """Async file reader using asyncio.to_thread."""
+    def _read_file():
+        with open(file_path, 'r', encoding='utf-8') as f:
+            return f.read()
+    return await asyncio.to_thread(_read_file)
 
 
 # Safe AST node types for response format validation
@@ -99,7 +108,7 @@ class Prompt(BaseModel):
         arbitrary_types_allowed = True
 
 
-def _load_response_format_from_file(response_format_path: Path) -> Optional[BaseModel]:
+async def _load_response_format_from_file(response_format_path: Path) -> Optional[BaseModel]:
     """
     Dynamically import and extract BaseModel from response_format.py file.
     Validates file safety using AST parsing before execution.
@@ -111,13 +120,12 @@ def _load_response_format_from_file(response_format_path: Path) -> Optional[Base
         BaseModel class or None if not found/invalid
     """
     if not response_format_path.exists():
-        logger.warning(f"Response format file not found: {response_format_path}")
+        logger.info(f"Response format file not found: {response_format_path}")
         return None
     
     try:
         # Read and parse file content for safety validation
-        with open(response_format_path, 'r', encoding='utf-8') as f:
-            file_content = f.read()
+        file_content = await _async_read_file(response_format_path)
         
         # Parse AST and validate safety
         try:
@@ -192,7 +200,7 @@ def _load_template_variables_from_config(config: Dict[str, Any] = None) -> Dict[
     return template_variables
 
 
-def _create_prompt_from_folder(prompt_folder_path: Path, prompt_variables: Dict[str, Any] = None) -> Optional[Prompt]:
+async def _create_prompt_from_folder(prompt_folder_path: Path, prompt_variables: Dict[str, Any] = None) -> Optional[Prompt]:
     """
     Create a Prompt object from a single prompt folder.
     
@@ -207,37 +215,39 @@ def _create_prompt_from_folder(prompt_folder_path: Path, prompt_variables: Dict[
     human_path = prompt_folder_path / "human.txt"
     response_format_path = prompt_folder_path / "response_format.py"
     
-    # Check required files exist
+    # Check required files exist (system.txt is required)
     if not system_path.exists():
         logger.error(f"System prompt file not found: {system_path}")
         return None
         
+    # human.txt is optional
     if not human_path.exists():
-        logger.error(f"Human prompt file not found: {human_path}")
-        return None
+        logger.info(f"Human prompt file not found (optional): {human_path}")
+        human_path = None
     
     try:
         # Read template files and create prompt template
-        with open(system_path, 'r', encoding='utf-8') as f:
-            system_content = f.read()
+        system_content = await _async_read_file(system_path)
         
-        with open(human_path, 'r', encoding='utf-8') as f:
-            human_content = f.read()
+        # Create messages list starting with system
+        messages = [("system", system_content)]
         
-        # Create ChatPromptTemplate from the content
-        prompt_template = ChatPromptTemplate.from_messages([
-            ("system", system_content),
-            ("human", human_content)
-        ])
+        # Add human message if file exists
+        if human_path is not None:
+            human_content = await _async_read_file(human_path)
+            messages.append(("human", human_content))
+        
+        # Create ChatPromptTemplate from the messages
+        prompt_template = ChatPromptTemplate.from_messages(messages)
         
         # Extract template variables
         keys = prompt_template.input_variables
         logger.info(f"Extracted {len(keys)} template variables: {keys}")
         
         # Load response format
-        response_format = _load_response_format_from_file(response_format_path)
+        response_format = await _load_response_format_from_file(response_format_path)
         if response_format is None:
-            logger.warning(f"No response format found for {prompt_folder_path.name}, using default BaseModel")
+            logger.info(f"No response format found for {prompt_folder_path.name}, using default BaseModel")
             response_format = BaseModel
         
         return Prompt(
@@ -252,20 +262,44 @@ def _create_prompt_from_folder(prompt_folder_path: Path, prompt_variables: Dict[
         return None
 
 
-def load_prompts_from_folder(folder_path: str, config: Dict[str, Any] = None) -> Dict[str, Prompt]:
+async def load_all_prompts_from_subfolders(folder_path: str, config: Dict[str, Any] = None) -> Dict[str, Prompt]:
+    """
+    Simple utility to load all prompts from subfolders.
+    
+    Each subfolder represents a prompt purpose (e.g., "search", "deep_search", "browse").
+    Each subfolder contains:
+    - system.txt (required)
+    - human.txt (optional)
+    - response_format.py (optional)
+    
+    Args:
+        folder_path: Path to folder containing prompt subfolders
+        config: Optional settings configuration containing template_variables
+        
+    Returns:
+        Dictionary mapping prompt names to Prompt objects
+        
+    Example:
+        prompts = load_all_prompts_from_subfolders("./prompts")
+        # Returns: {"main_prompt": Prompt(...), "search": Prompt(...), ...}
+    """
+    return await load_prompts_from_folder(folder_path, config)
+
+
+async def load_prompts_from_folder(folder_path: str, config: Dict[str, Any] = None) -> Dict[str, Prompt]:
     """
     Load prompts from a folder structure containing prompt subdirectories.
     
     Expected structure:
     folder_path/
     ├── a_prompt/
-    │   ├── human.txt
-    │   ├── system.txt
-    │   └── response_format.py
+    │   ├── human.txt (optional)
+    │   ├── system.txt (required)
+    │   └── response_format.py (optional)
     ├── b_prompt/
-    │   ├── human.txt
-    │   ├── system.txt
-    │   └── response_format.py
+    │   ├── human.txt (optional)
+    │   ├── system.txt (required)
+    │   └── response_format.py (optional)
     
     Args:
         folder_path: Path to folder containing prompt subdirectories
@@ -303,7 +337,7 @@ def load_prompts_from_folder(folder_path: str, config: Dict[str, Any] = None) ->
     for prompt_folder in prompt_folders:
         logger.info(f"Processing prompt folder: {prompt_folder.name}")
         
-        prompt = _create_prompt_from_folder(prompt_folder, prompt_variables)
+        prompt = await _create_prompt_from_folder(prompt_folder, prompt_variables)
         if prompt is not None:
             prompts[prompt_folder.name] = prompt
             logger.info(f"Successfully loaded prompt from: {prompt_folder.name}")
