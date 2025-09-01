@@ -1,6 +1,6 @@
 """Response format for query generation in the Retrieval Agent."""
 
-from langchain_core.pydantic_v1 import BaseModel, Field
+from pydantic import BaseModel, Field
 
 
 class SearchQuery(BaseModel):

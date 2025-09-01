@@ -695,7 +695,7 @@ When using structured output (like `.with_structured_output()`), always define P
 
 ```python
 # prompts/query_prompt/response_format.py
-from langchain_core.pydantic_v1 import BaseModel, Field
+from pydantic import BaseModel, Field
 
 class SearchQuery(BaseModel):
     """Search query for document retrieval."""
