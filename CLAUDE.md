@@ -140,10 +140,15 @@ The CLI uses argparse with subcommands:
 - Template variables managed through `config.yaml` → `prompts.template_variables`
 
 ### Agent Development Patterns
+
+**📋 For comprehensive agent development guidelines, see [AGENT_DEVELOPMENT.md](./AGENT_DEVELOPMENT.md)**
+
+Key principles:
 - **Inherit from Shared Components**: Use `BaseAgentState`, `ExtractionMixin`, and `DatabaseMixin` as base classes
 - **Reuse Common Nodes**: Import shared node functions from `stromy.agents.shared.nodes`
 - **Extend When Needed**: Add agent-specific state fields, configuration parameters, and custom nodes
 - **Use Agent Templates**: Copy and modify the template in `stromy/agents/shared/templates/new_agent_template/`
+- **Dynamic Prompts**: **NEVER hardcode prompts in code** - always use prompt files in `prompts/` subfolders
 
 **Common Shared Node Functions**:
 - `initialize_files_list` - Initialize file list from configuration
@@ -243,7 +248,8 @@ stromy/
 
 ## Resources and Documentation
 
-- You can use this folder `@docs/LangGraph/official-docs/` for official LangGraph documentation
+- **Agent Development**: See [AGENT_DEVELOPMENT.md](./AGENT_DEVELOPMENT.md) for comprehensive guidelines on creating LangGraph agents
+- **LangGraph Documentation**: Use folder `@docs/LangGraph/official-docs/` for official LangGraph documentation
 
 ## Development Environment
 
