@@ -248,7 +248,4 @@ stromy/
 ## Development Environment
 
 - **Recommended**: Use uv for fast dependency management: `uv sync --all-extras`
-- **Alternative**: Use conda env named stromy_dev if preferred
-
-- **With uv**: Use `uv sync --all-extras` to install all dependencies
-- **With conda**: Use `source ~/miniconda3/etc/profile.d/conda.sh && conda activate stromy_dev` to activate the development environment before running commands
+- **Running commands**: Use `uv run` prefix for all Python commands to ensure correct environment

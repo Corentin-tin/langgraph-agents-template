@@ -152,8 +152,9 @@ class [AgentName]Context:
 
 #### 2. `utils/state.py`
 
-Defines the agent's state schema:
+Defines the agent's state schema. **Choose the appropriate pattern based on your agent type:**
 
+**For Conversational Agents** (chat-based, tool-calling agents):
 ```python
 """State definitions for the [Agent Name]."""
 
@@ -164,22 +165,43 @@ from langgraph.managed import IsLastStep
 
 
 class [AgentName]State(MessagesState):
-    """Complete state for the [Agent Name]."""
+    """Complete state for conversational [Agent Name]."""
     
-    # Core LangGraph state
+    # Use IsLastStep only if you need step management/limits
     is_last_step: IsLastStep
     
     # Add agent-specific state fields here
-    # Example:
     # current_task: str
     # processing_status: str
-    # extracted_data: list
+```
+
+**For Data Processing/Extraction Agents** (non-conversational, batch processing):
+```python
+"""State definitions for the [Agent Name]."""
+
+from __future__ import annotations
+from typing_extensions import TypedDict, Annotated, List, Dict, Any
+
+
+class [AgentName]State(TypedDict):
+    """Complete state for data processing [Agent Name]."""
+    
+    # Core processing state
+    filenames: List[str]
+    prompts: Dict[str, Any] 
+    extracts: Dict[str, Any]
+    errors: List[tuple]  # (error_type, error_message)
+    
+    # Add agent-specific state fields here
+    # processing_status: str
+    # current_batch: int
 ```
 
 #### 3. `utils/nodes.py`
 
-Implements the graph node functions:
+Implements the graph node functions. **Choose patterns based on your agent type:**
 
+**For Conversational Agents:**
 ```python
 """Node functions for the [Agent Name]."""
 
@@ -190,12 +212,11 @@ from typing import Dict, List, Literal, cast
 from langchain_core.messages import AIMessage
 from langgraph.prebuilt import ToolNode
 from langgraph.runtime import Runtime
+from langchain.chat_models import init_chat_model
 
 from .context import [AgentName]Context
 from .state import [AgentName]State
 from .tools import TOOLS
-# Import init_chat_model directly instead of custom wrappers
-from langchain.chat_models import init_chat_model
 
 logger = logging.getLogger(__name__)
 
@@ -207,29 +228,27 @@ async def call_model(
     # Ensure prompts are loaded
     await runtime.context.ensure_prompts_loaded()
     
-    # Initialize model with tools (use direct LangChain function)
+    # Initialize model - use init_chat_model if sufficient, otherwise customize
     model = init_chat_model(runtime.context.model).bind_tools(TOOLS)
-
+    
     # Prepare template variables
     template_vars = {
         "system_time": datetime.now(tz=UTC).isoformat(),
         # Add more template variables as needed
     }
     
-    # Format messages using the call_model template
-    prompt = runtime.context.prompts["call_model"]
+    # Use prompt subfolder that matches this node function name
+    prompt = runtime.context.prompts["call_model"]  # matches function name
     formatted_messages = prompt.prompt_template.format_messages(**template_vars)
     
     # Combine template and conversation messages
     all_messages = formatted_messages + state["messages"]
     
-    logger.info(f"Processing with {len(formatted_messages)} template messages")
-
     # Get model response
     response = cast(AIMessage, await model.ainvoke(all_messages))
 
-    # Handle last step with pending tool calls
-    if state["is_last_step"] and response.tool_calls:
+    # Handle step limits only if using IsLastStep
+    if hasattr(state, "is_last_step") and state["is_last_step"] and response.tool_calls:
         return {
             "messages": [
                 AIMessage(
@@ -256,6 +275,50 @@ def route_model_output(state: [AgentName]State) -> Literal["__end__", "tools"]:
 # Initialize tool node
 tools_node = ToolNode(TOOLS)
 ```
+
+**For Data Processing/Extraction Agents:**
+```python
+"""Node functions for the [Agent Name]."""
+
+import logging
+from typing import Dict, Any
+from langgraph.runtime import Runtime
+from langchain.chat_models import init_chat_model
+
+from .context import [AgentName]Context
+from .state import [AgentName]State
+
+logger = logging.getLogger(__name__)
+
+
+async def extract_from_documents(
+    state: [AgentName]State, runtime: Runtime[[AgentName]Context]
+) -> Dict[str, Any]:
+    """Extract structured data from documents."""
+    # Ensure prompts are loaded
+    await runtime.context.ensure_prompts_loaded()
+    
+    # Initialize model - customize as needed for complex scenarios
+    model = init_chat_model(runtime.context.model, temperature=runtime.context.model_temperature)
+    
+    filenames = state.get("filenames", [])
+    prompts = state.get("prompts", {})
+    
+    # Processing logic here
+    extracts = {}
+    
+    # Use prompt subfolder that matches this node function name
+    prompt = runtime.context.prompts["extract_from_documents"]  # matches function name
+    
+    # ... processing implementation
+    
+    return {"extracts": extracts}
+```
+
+**Model Initialization Guidelines:**
+- Use `init_chat_model()` for simple cases
+- For complex model configuration, invoke models directly with custom parameters
+- Always match prompt subfolder names to the node function that uses them
 
 #### 4. `utils/tools.py`
 
@@ -345,25 +408,38 @@ graph = builder.compile(name="[Agent Name]")
 
 ### State Management
 
-1. **Use TypedDict for State Schema**:
+1. **Choose State Pattern Based on Agent Type**:
+   
+   **Conversational Agents**: Use `MessagesState` for chat-based interactions
+   ```python
+   from langgraph.graph import MessagesState
+   from langgraph.managed import IsLastStep
+   
+   class ConversationalAgentState(MessagesState):
+       is_last_step: IsLastStep  # Optional, only if step limits needed
+       custom_field: str
+   ```
+   
+   **Data Processing Agents**: Use `TypedDict` for batch processing
    ```python
    from typing_extensions import TypedDict
    
-   class AgentState(TypedDict):
-       messages: Annotated[list, add_messages]
+   class ProcessingAgentState(TypedDict):
+       filenames: List[str]
+       extracts: Dict[str, Any]
        custom_field: str
    ```
 
-2. **Leverage MessagesState Base Class**:
-   - Inherit from `MessagesState` for conversation handling
-   - Add custom fields as needed
-   - Use `IsLastStep` for step management
-
-3. **State Update Patterns**:
+2. **State Update Patterns**:
    ```python
    # Return dictionary with state updates
-   return {"custom_field": "new_value", "messages": [response]}
+   return {"custom_field": "new_value", "extracts": processed_data}
    ```
+
+3. **IsLastStep Usage**:
+   - Only include `IsLastStep` for agents that need step limitations
+   - Most data processing agents don't need this
+   - Conversational agents with tool access may not need it if they have "freewill" tool access
 
 ### Node Function Design
 
@@ -624,9 +700,23 @@ Add to `langgraph.json`:
 #### Step 1: Plan Your Agent
 
 1. **Define Purpose**: What will the agent accomplish?
-2. **Identify Tools**: What tools does it need?
-3. **Design State**: What information must be tracked?
-4. **Plan Flow**: How will the agent process requests?
+2. **Identify Agent Type**: Choose the appropriate pattern:
+   - **Conversational Agent**: Chat-based, interactive, responds to user messages
+   - **Data Processing Agent**: Batch processing, file extraction, non-conversational
+3. **Identify Tools**: What tools does it need?
+4. **Design State**: What information must be tracked?
+5. **Plan Flow**: How will the agent process requests?
+
+**Agent Type Decision Guide:**
+- Use **Conversational patterns** (MessagesState, tool calling) for agents that:
+  - Respond to user chat messages
+  - Need interactive tool calling with user feedback
+  - Require conversation memory
+  
+- Use **Data Processing patterns** (TypedDict, batch processing) for agents that:
+  - Process files or documents in batches
+  - Perform extraction or analysis tasks
+  - Don't need user interaction during processing
 
 #### Step 2: Create Basic Structure
 
@@ -683,13 +773,15 @@ Update `graph.py`:
 
 #### Step 8: Create Prompts
 
-In `prompts/main_prompt/`:
+In `prompts/[node_function_name]/`:
 
 1. Write `system.txt` with clear instructions
 2. Add `human.txt` if needed  
 3. Create `response_format.py` for structured output
 
 **⚠️ CRITICAL: Never hardcode prompts in your code. Always use the prompts subfolder and `stromy.utils.prompt_loader`**
+
+**Note**: The prompt subfolder name must **exactly match** the node function that uses it (e.g., `call_model/`, `extract_from_documents/`, `process_data/`).
 
 ### Prompt Naming Conventions
 
