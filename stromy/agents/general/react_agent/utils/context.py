@@ -92,7 +92,7 @@ class ReactAgentContext:
             else:
                 raise RuntimeError(f"Failed to load prompts from '{self.prompt_folder_path}': {e}")
         
-        # Validate main_prompt exists
-        if "main_prompt" not in self.prompts:
-            raise RuntimeError(f"No 'main_prompt' found in prompts folder '{self.prompt_folder_path}'")
+        # Validate call_model exists
+        if "call_model" not in self.prompts:
+            raise RuntimeError(f"No 'call_model' found in prompts folder '{self.prompt_folder_path}'")
         self._prompts_loaded = True

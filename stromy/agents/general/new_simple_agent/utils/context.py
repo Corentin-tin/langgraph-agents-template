@@ -76,9 +76,9 @@ class NewSimpleAgentContext:
             )
         
         # Strict requirement - no fallbacks
-        if "main_prompt" not in self.prompts:
+        if "call_model" not in self.prompts:
             raise RuntimeError(
-                f"Required prompt 'main_prompt' not found in '{self.prompt_folder_path}'. "
-                f"Create prompts/main_prompt/ with system.txt and other required files."
+                f"Required prompt 'call_model' not found in '{self.prompt_folder_path}'. "
+                f"Create prompts/call_model/ with system.txt and other required files."
             )
         self._prompts_loaded = True

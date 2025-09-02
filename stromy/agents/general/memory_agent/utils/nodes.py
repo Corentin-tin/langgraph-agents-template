@@ -46,8 +46,8 @@ async def call_model(state: MemoryAgentState, runtime: Runtime[MemoryAgentContex
 </memories>"""
 
     # Get the system prompt from loaded prompts and format it
-    main_prompt = runtime.context.prompts["main_prompt"]
-    sys = main_prompt.system_prompt.format(
+    call_model_prompt = runtime.context.prompts["call_model"]
+    sys = call_model_prompt.system_prompt.format(
         user_info=formatted, 
         time=datetime.now().isoformat()
     )

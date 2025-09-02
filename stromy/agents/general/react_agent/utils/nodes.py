@@ -41,8 +41,8 @@ async def call_model(
         "system_time": datetime.now(tz=UTC).isoformat()
     }
     
-    # Format messages using the main_prompt template
-    prompt = runtime.context.prompts["main_prompt"]
+    # Format messages using the call_model template
+    prompt = runtime.context.prompts["call_model"]
     formatted_messages = prompt.prompt_template.format_messages(**template_vars)
     
     # Add conversation messages to the formatted messages

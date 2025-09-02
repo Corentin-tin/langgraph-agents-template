@@ -43,17 +43,17 @@ async def generate_query(
         # Ensure prompts are loaded
         await runtime.context.ensure_prompts_loaded()
         
-        # Use query prompt - must be provided in prompts folder
-        if "query_prompt" not in runtime.context.prompts:
+        # Use generate_query prompt - must be provided in prompts folder
+        if "generate_query" not in runtime.context.prompts:
             raise RuntimeError(
-                "No 'query_prompt' found in prompts folder. "
-                "Please create prompts/query_prompt/ with system.txt for query generation."
+                "No 'generate_query' found in prompts folder. "
+                "Please create prompts/generate_query/ with system.txt for query generation."
             )
         
-        prompt_template = runtime.context.prompts["query_prompt"].prompt_template
+        prompt_template = runtime.context.prompts["generate_query"].prompt_template
         
         # Load SearchQuery from response format
-        from ..prompts.query_prompt.response_format import SearchQuery
+        from ..prompts.generate_query.response_format import SearchQuery
         
         model = init_chat_model(runtime.context.query_model).with_structured_output(SearchQuery)
 
@@ -112,8 +112,8 @@ async def respond(
     # Ensure prompts are loaded
     await runtime.context.ensure_prompts_loaded()
     
-    # Use main_prompt for response generation
-    prompt = runtime.context.prompts["main_prompt"]
+    # Use respond prompt for response generation
+    prompt = runtime.context.prompts["respond"]
     model = init_chat_model(runtime.context.response_model)
 
     # Prepare template variables
@@ -123,7 +123,7 @@ async def respond(
         "system_time": datetime.now(tz=UTC).isoformat(),
     }
     
-    # Format messages using the main_prompt template
+    # Format messages using the respond template
     formatted_messages = prompt.prompt_template.format_messages(**template_vars)
     
     # Combine template and conversation messages

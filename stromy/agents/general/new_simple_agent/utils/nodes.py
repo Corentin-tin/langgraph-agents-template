@@ -32,8 +32,8 @@ async def call_model(
         "my_configurable_param": runtime.context.my_configurable_param,
     }
     
-    # Format messages using the main_prompt template
-    prompt = runtime.context.prompts["main_prompt"]
+    # Format messages using the call_model template
+    prompt = runtime.context.prompts["call_model"]
     formatted_messages = prompt.prompt_template.format_messages(**template_vars)
     
     # Combine template and conversation messages
