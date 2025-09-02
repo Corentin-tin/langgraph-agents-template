@@ -1,27 +1,52 @@
-"""
-Agent-specific node functions for CF Miner.
-
-This module imports shared node functions and contains CF Miner-specific processing logic
-following LangGraph best practices for type safety and node function signatures.
-"""
+"""Node functions for the CF Miner Agent."""
 
 import logging
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Dict, Any, Tuple, List, Optional, Union
 from langchain_core.language_models import BaseChatModel
-from langchain_core.runnables import RunnableConfig
+from langgraph.runtime import Runtime
+from langchain.chat_models import init_chat_model
 
-from .state import CFMinerState, CFMinerConfiguration
-from stromy.agents.shared.nodes import (
-    initialize_files_list,
-    initialize_prompt_template,
-    extract_to_database
-)
+from .context import CFMinerContext
+from .state import CFMinerState
 from stromy.utils.document_loading import load_document_with_metadata
 from stromy.utils.prompt_loader import Prompt
-from langchain import chat_models
+from stromy.utils.file_operations import list_files_by_extension
+from stromy.utils.database_operations import extract_state_to_csv, detect_list_columns
 
 logger = logging.getLogger(__name__)
+
+
+async def initialize_files_list(
+    state: CFMinerState, runtime: Runtime[CFMinerContext]
+) -> Dict[str, Any]:
+    """Initialize the list of files to process from the folder path."""
+    folder_path = runtime.context.folder_path
+    recursive = runtime.context.recursive
+    file_extensions = runtime.context.file_extensions
+    
+    if not folder_path:
+        logger.error("No folder path provided in configuration")
+        return {"errors": [("configuration", "No folder path provided")]}
+    
+    try:
+        # Get list of files to process
+        filenames = list_files_by_extension(
+            folder_path, 
+            file_extensions or [], 
+            recursive=recursive
+        )
+        
+        if not filenames:
+            logger.warning(f"No files found in {folder_path} with extensions {file_extensions}")
+            return {"filenames": [], "errors": [("files", "No matching files found")]}
+            
+        logger.info(f"Found {len(filenames)} files to process in {folder_path}")
+        return {"filenames": filenames}
+        
+    except Exception as e:
+        logger.error(f"Failed to list files from {folder_path}: {str(e)}")
+        return {"errors": [("files", f"Failed to list files: {str(e)}")]}
 
 
 def process_single_file_prompt(
@@ -54,7 +79,7 @@ def process_single_file_prompt(
                 # 1. First try document metadata
                 if key in document.metadata and document.metadata[key]:
                     template_vars[key] = document.metadata[key]
-                # 2. Fall back to template variables from config.yaml
+                # 2. Fall back to template variables from prompt
                 elif key in prompt.prompt_variables:
                     template_vars[key] = prompt.prompt_variables[key]
                     logger.debug(f"Using template variable for '{key}': {prompt.prompt_variables[key]}")
@@ -85,27 +110,32 @@ def process_single_file_prompt(
         return (filename, prompt_name, None, str(e), [])
 
 
-def extract_from_documents(state: CFMinerState, config: RunnableConfig) -> Dict[str, Any]:
+async def extract_from_documents(
+    state: CFMinerState, runtime: Runtime[CFMinerContext]
+) -> Dict[str, Any]:
     """Extract structured data from documents using prompts and LLMs."""
-    configuration = config.get("configurable", {})
-    model_name = configuration.get("model", "gpt-4o-mini")
-    temperature = configuration.get("model_temperature", 0)
-    max_workers = configuration.get("max_workers", 1)
+    # Ensure prompts are loaded first
+    await runtime.context.ensure_prompts_loaded()
+    
+    model_name = runtime.context.model
+    temperature = runtime.context.model_temperature
+    max_workers = runtime.context.max_workers
     
     filenames = state.get("filenames", [])
     if not filenames:
         logger.warning("No filenames found in state")
         return {"extracts": {}}
     
-    prompts = state.get("prompts", {})
+    # Get prompts from context (now loaded)
+    prompts = runtime.context.prompts
     if not prompts:
-        logger.warning("No prompts found in state")
+        logger.warning("No prompts found in context")
         return {"extracts": {}}
     
     try:
-        # Initialize the model
+        # Initialize the model - customize as needed for complex scenarios
         logger.info(f"Initializing model: {model_name} (temperature={temperature})")
-        model = chat_models.init_chat_model(f"openai:{model_name}", temperature=temperature)
+        model = init_chat_model(model_name, temperature=temperature)
         logger.debug(f"Model initialized successfully: {model_name}")
         
         if max_workers == 1:
@@ -201,3 +231,67 @@ def extract_from_documents(state: CFMinerState, config: RunnableConfig) -> Dict[
     except Exception as e:
         logger.error(f"Document processing failed: {str(e)}")
         return {"errors": [("extraction", f"Failed to extract from documents: {str(e)}")]}
+
+
+async def extract_to_database(
+    state: CFMinerState, runtime: Runtime[CFMinerContext]
+) -> Dict[str, Any]:
+    """Save extracted data to CSV database files."""
+    output_folder = runtime.context.output_folder
+    key_name = runtime.context.key_name
+    enable_normalization = runtime.context.enable_normalization
+    visualize = runtime.context.visualize
+    
+    extracts = state.get(key_name, {})
+    if not extracts:
+        logger.warning(f"No extracts found in state key '{key_name}'")
+        return {"database_extracts": {}}
+    
+    if not output_folder:
+        logger.info("No output folder specified, skipping database export")
+        return {"database_extracts": extracts}
+    
+    try:
+        logger.info(f"Starting database export to {output_folder}")
+        
+        # Use the extract_state_to_csv function from database_operations
+        direct_files, normalized_files, prompts_processed, error_message = extract_state_to_csv(
+            state=state,
+            key_name=key_name,
+            output_folder=output_folder,
+            add_source_filename=True,
+            enable_normalization=enable_normalization
+        )
+        
+        if error_message:
+            logger.error(f"Database export error: {error_message}")
+            return {"errors": [("database", error_message)]}
+        
+        logger.info(f"Database export completed: {direct_files} direct files, {normalized_files} normalized files")
+        
+        database_extracts = {
+            "direct_files_created": direct_files,
+            "normalized_files_created": normalized_files,
+            "prompts_processed": prompts_processed,
+            "output_folder": output_folder
+        }
+        
+        # Generate schema visualization if requested
+        if visualize and direct_files > 0:
+            try:
+                from stromy.utils.schema_visualizer import generate_schema_docs
+                await generate_schema_docs(output_folder)
+                logger.info(f"Schema visualization generated in {output_folder}")
+                database_extracts["visualization_generated"] = True
+            except ImportError:
+                logger.warning("Schema visualization not available, install with [schema-viz] extra")
+                database_extracts["visualization_generated"] = False
+            except Exception as viz_error:
+                logger.error(f"Failed to generate schema visualization: {viz_error}")
+                database_extracts["visualization_error"] = str(viz_error)
+        
+        return {"database_extracts": database_extracts}
+        
+    except Exception as e:
+        logger.error(f"Database export failed: {str(e)}")
+        return {"errors": [("database", f"Failed to save to database: {str(e)}")]}

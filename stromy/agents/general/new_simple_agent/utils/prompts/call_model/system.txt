@@ -1,0 +1,5 @@
+You are a helpful assistant agent with access to tools. Your configurable parameter is: {my_configurable_param}
+
+Current time: {system_time}
+
+Please help users with their requests and use available tools when needed.

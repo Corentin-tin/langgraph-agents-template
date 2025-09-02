@@ -14,6 +14,8 @@ db/
 docs/Langchain/
 playground/
 workspaces/projects/canna_test
+workspaces/projects/test_big_miner
+workspaces/config/test_big_miner.yaml
 
 CLAUDE_PROMPT.md
 
@@ -182,5 +184,4 @@ cython_debug/
 #  and can be added to the global gitignore or merged into this file.  For a more nuclear
 #  option (not recommended) you can uncomment the following to ignore the entire idea folder.
 #.idea/
-uv.lock
 .langgraph_api/

@@ -1,11 +1,12 @@
-"""
-Tools for the CF Miner agent.
+"""Tools for the CF Miner Agent."""
 
-This module contains tool definitions specific to the CF Miner agent.
-Currently, the CF Miner agent uses shared utilities and does not require
-agent-specific tools, but this file is maintained for consistency with
-the agent template structure.
-"""
+from typing import Any, Callable, List
 
-# Agent-specific tools would be defined here when needed
-# For now, this file serves as a placeholder for future tool implementations
+# CF Miner is a data processing agent that doesn't require interactive tools
+# It processes files in batches and doesn't need tool calling capabilities
+# This file is maintained for consistency with the agent template structure
+
+# List of tools (empty for CF Miner as it's a non-interactive processing agent)
+TOOLS: List[Callable[..., Any]] = [
+    # CF Miner performs batch document processing without interactive tools
+]

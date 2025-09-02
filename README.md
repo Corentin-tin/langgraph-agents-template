@@ -18,8 +18,23 @@ Stromy is designed as a development repository for creating report and analysis 
 
 ## Installation
 
+### Quick Start (Recommended)
 ```bash
-pip install git+https://github.com/Corentin-tin/Stromy.git
+# Clone and install with uv
+git clone https://github.com/Corentin-tin/Stromy.git
+cd Stromy
+uv sync --all-extras
+```
+
+### Alternative Installation Methods
+```bash
+# Direct install from GitHub
+uv pip install git+https://github.com/Corentin-tin/Stromy.git
+
+# Development installation
+git clone https://github.com/Corentin-tin/Stromy.git
+cd Stromy
+uv pip install -e .[full]
 ```
 
 
@@ -114,16 +129,18 @@ project_name/
 ## Requirements
 
 **Core Requirements:**
-- Python 3.8+
+- Python 3.12+
+- uv (for package management)
 - Pydantic 2.0+
 - LangChain Core 0.1.0+
 
-**Optional Dependencies:**
-- Document Processing: `u_loader`, `pypdf`, `langchain-community`
-- Configuration: `pyyaml>=6.0`
-- LangGraph Integration: `langgraph-cli[inmem]`, `langchain-openai`
-- Development: `pytest`, `black`, `isort`, `flake8`, `mypy`
-- Documentation: `mkdocs`, `mkdocs-material`
+**Optional Dependencies (installed via uv extras):**
+- Document Processing: `uv pip install -e .[document-processing]`
+- Configuration: `uv pip install -e .[config]`
+- LangGraph Integration: `uv pip install -e .[langgraph]`
+- Schema Visualization: `uv pip install -e .[schema-viz]`
+- Development: `uv pip install -e .[dev]`
+- Full Installation: `uv sync --all-extras`
 
 
 ## License

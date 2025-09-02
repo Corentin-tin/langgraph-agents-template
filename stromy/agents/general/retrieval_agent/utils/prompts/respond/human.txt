@@ -1,0 +1,3 @@
+Please help me with the following question or request. Use the retrieved documents to provide an accurate and comprehensive response.
+
+If the retrieved documents don't contain enough information to fully answer my question, please let me know what information is missing and provide what you can based on the available documents.
