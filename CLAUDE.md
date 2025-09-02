@@ -108,12 +108,6 @@ The CLI uses argparse with subcommands:
   }
   ```
 
-**Shared Components**: Common functionality is available in `stromy/agents/shared/`
-- `stromy/agents/shared/states/` - Base state classes (`BaseAgentState`, `ExtractionMixin`, `DatabaseMixin`)
-- `stromy/agents/shared/nodes/` - Common node functions (`initialize_files_list`, `initialize_prompt_template`, `extract_to_database`)
-- `stromy/agents/shared/tools/` - Shared tool implementations
-- `stromy/agents/shared/templates/` - Agent templates for creating new agents
-
 **Agent-Specific Structure**: Each agent/workflow has its own `utils/` directory:
 - State management through TypedDict schemas inheriting from shared base classes
 - Custom node functions in `utils/nodes.py`

@@ -52,12 +52,14 @@ agent_name/
 │   ├── context.py     # Context configuration (required)
 │   ├── state.py       # State management (required)
 │   ├── nodes.py       # Node functions (required)
-│   └── tools.py       # Tool definitions (required)
-├── prompts/
-│   └── main_prompt/   # Default prompt folder (required)
-│       ├── system.txt # System message (required)
-│       ├── human.txt  # Human message (optional)
-│       └── response_format.py # Pydantic schemas (required for structured output)
+│   ├── tools.py       # Tool definitions (required)
+│   └── prompts/       # Prompt subfolders (required)
+│       ├── call_model/      # Primary node prompt folder (required) - matches primary processing node
+│       │   ├── system.txt # System message (required)
+│       │   ├── human.txt  # Human message (optional)
+│       │   └── response_format.py # Pydantic schemas (required for structured output)
+│       ├── node_name/ # Named after the node function that uses it
+│       └── node_name_specific/ # For multiple prompts in same node
 └── graph.py          # Graph definition (required)
 ```
 
@@ -139,11 +141,11 @@ class [AgentName]Context:
                 f"Ensure the prompts folder exists and contains required prompt files."
             )
         
-        # Strict requirement - no fallbacks
-        if "main_prompt" not in self.prompts:
+        # Strict requirement - no fallbacks  
+        if "call_model" not in self.prompts:
             raise RuntimeError(
-                f"Required prompt 'main_prompt' not found in '{self.prompt_folder_path}'. "
-                f"Create prompts/main_prompt/ with system.txt and other required files."
+                f"Required prompt 'call_model' not found in '{self.prompt_folder_path}'. "
+                f"Create prompts/call_model/ with system.txt and other required files."
             )
         self._prompts_loaded = True
 ```
@@ -214,8 +216,8 @@ async def call_model(
         # Add more template variables as needed
     }
     
-    # Format messages using the main_prompt template
-    prompt = runtime.context.prompts["main_prompt"]
+    # Format messages using the call_model template
+    prompt = runtime.context.prompts["call_model"]
     formatted_messages = prompt.prompt_template.format_messages(**template_vars)
     
     # Combine template and conversation messages
@@ -388,7 +390,7 @@ graph = builder.compile(name="[Agent Name]")
    
    # Load prompts
    await runtime.context.ensure_prompts_loaded()
-   prompt = runtime.context.prompts["main_prompt"]
+   prompt = runtime.context.prompts["call_model"]
    ```
 
 ### Graph Construction
@@ -689,20 +691,44 @@ In `prompts/main_prompt/`:
 
 **⚠️ CRITICAL: Never hardcode prompts in your code. Always use the prompts subfolder and `stromy.utils.prompt_loader`**
 
+### Prompt Naming Conventions
+
+**Prompt subfolder names should match the node function that uses them:**
+
+1. **Primary Node Prompt**: Use the exact node function name (e.g., `call_agent_model/`, `call_model/`)
+2. **Node-Specific Prompts**: Use the exact node function name (e.g., `scrape_website/`, `reflect/`)
+3. **Multiple Prompts in Same Node**: Use `nodeName_specificPurpose/` format (e.g., `extract_validation/`, `extract_summary/`)
+
+**Examples:**
+```
+utils/prompts/
+├── call_agent_model/        # Used by call_agent_model node
+├── scrape_website/          # Used by scrape_website tool/node
+├── reflect/                 # Used by reflect node
+├── validate_info/           # Used by validate_info node
+└── extract_detailed/        # Used by extract node for detailed extraction
+```
+
+**Benefits of This Convention:**
+- **Clear Mapping**: Easy to identify which prompt belongs to which node
+- **No Redundancy**: Eliminates repetitive "_prompt" suffixes
+- **Maintainable**: Renaming a node function indicates which prompt needs updating
+- **Scalable**: Supports multiple prompts per node with clear naming
+
 ### Structured Output Guidelines
 
 When using structured output (like `.with_structured_output()`), always define Pydantic models in the appropriate `response_format.py` file:
 
 ```python
-# prompts/query_prompt/response_format.py
+# prompts/generate_query/response_format.py
 from pydantic import BaseModel, Field
 
 class SearchQuery(BaseModel):
     """Search query for document retrieval."""
     query: str = Field(..., description="A focused search query")
 
-# In nodes.py - import from prompt structure
-from ..prompts.query_prompt.response_format import SearchQuery
+# In nodes.py - import from prompt structure  
+from ..prompts.generate_query.response_format import SearchQuery
 model = init_chat_model(runtime.context.model).with_structured_output(SearchQuery)
 ```
 
@@ -844,11 +870,11 @@ async def multi_step_processor(
 5. **Ignoring Prompt Loading**:
    ```python
    # DON'T: Assume prompts are loaded
-   prompt = runtime.context.prompts["main_prompt"]  # Might not exist
+   prompt = runtime.context.prompts["call_model"]  # Might not exist
    
    # DO: Ensure prompts are loaded
    await runtime.context.ensure_prompts_loaded()
-   prompt = runtime.context.prompts["main_prompt"]
+   prompt = runtime.context.prompts["call_model"]
    ```
 
 6. **Hardcoded Prompts**:
@@ -863,9 +889,9 @@ async def multi_step_processor(
    
    # DO: Use prompt files and dynamic loading with strict requirements
    await runtime.context.ensure_prompts_loaded()
-   if "main_prompt" not in runtime.context.prompts:
-       raise RuntimeError("Required prompt 'main_prompt' not found")
-   prompt = runtime.context.prompts["main_prompt"]
+   if "call_model" not in runtime.context.prompts:
+       raise RuntimeError("Required prompt 'call_model' not found")
+   prompt = runtime.context.prompts["call_model"]
    messages = prompt.prompt_template.format_messages(**template_vars)
    ```
 
