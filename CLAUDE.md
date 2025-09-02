@@ -56,196 +56,109 @@ stromy visualize-schema --help
 ### LangGraph Agent Development
 ```bash
 # Run LangGraph development server (from project root)
-langgraph up
-
-# Build agent
-langgraph build
-
-# Test agent configuration
-langgraph test
-
-# Development commands for specific agents
-cd stromy/agents/text_miner/
-python cf_miner.py  # Run agent directly
+langgraph dev
 ```
 
-## Architecture Details
+## Common Workflows
 
-### CLI Structure
-The CLI uses argparse with subcommands:
-- `cmd_init()` - Creates project structures using `ProjectConfig`
-- `cmd_process_docs()` - Processes documents using `DocumentProcessorConfig`
-- `cmd_config()` - Manages YAML configuration files (create, validate, show)
-- `cmd_visualize_schema()` - Generates interactive database schema visualizations from CSV files
+### Creating a New Project
+```bash
+# Basic project creation
+stromy init --name my_project --base-folder workspaces/
 
-### Project Creation Flow
-1. `ProjectConfig` validates inputs and templates (supports `media_analysis` and `issue_analysis` project types)
-2. `create_project_structure()` creates directory tree
-3. Templates from `stromy/init/templates/` are copied to project:
-   - Project-specific `config.yaml` (based on config template)
-   - Prompt templates (system.txt, human.txt, response_format.py)
-4. Template variables are managed through `config.yaml` configuration
+# Create project with specific template
+stromy init --name analysis_project --config-template issue_analysis
 
-### Document Processing
-- `document_loading.py` handles metadata-aware document loading
-- `MetadataPathConfig` manages metadata file location patterns
-- Supports OCR and recursive processing via `preload_docs()`
+# Create project with custom prompts
+stromy init --name my_project --prompts extraction analysis validation
+```
 
-### Agent and Workflow Integration
-**Two-Level Architecture:**
-1. **Individual Agents** (`stromy/agents/`) - Standalone LangGraph agents (e.g., CF Miner)
-2. **Multi-Agent Workflows** (`stromy/workflows/`) - Orchestrated workflows using multiple agents
+### Processing Documents
+```bash
+# Process documents with OCR
+stromy process-docs --input project/input_raw --output project/input_loaded --ocr --recursive
 
-**LangGraph Configuration:**
-- Root `langgraph.json` configures both individual agents and workflows:
-  ```json
-  {
-    "graphs": {
-      "cf_miner": "stromy.agents.text_miner.cf_miner.cf_miner:cf_miner",
-      "issue_analysis": "stromy.workflows.issue_analysis.issue_analysis:issue_analysis_workflow",
-      "media_analysis": "stromy.workflows.media_analysis.media_analysis:media_analysis_workflow"
-    }
-  }
-  ```
-
-**Agent-Specific Structure**: Each agent/workflow has its own `utils/` directory:
-- State management through TypedDict schemas inheriting from shared base classes
-- Custom node functions in `utils/nodes.py`
-- Agent-specific tools in `utils/tools.py`
-- Configuration via TypedDict schemas extending shared base configurations
-
-## Development Patterns
+# Process without OCR
+stromy process-docs --input documents/ --output processed/ --recursive
+```
 
 ### Configuration Management
-- Use `ProjectConfig` and `DocumentProcessorConfig` dataclasses
-- YAML files for persistent configuration
-- Validation methods for input checking
+```bash
+# Create configuration file
+stromy config create --name project --output config.yaml
 
-### Error Handling
-- Comprehensive logging throughout (`logging.getLogger(__name__)`)
-- Graceful error handling with user-friendly messages
-- Dry-run modes for testing operations
+# Validate configuration
+stromy config validate config.yaml
 
-### Template System
-- Templates in `stromy/init/templates/`
-- Project-specific configuration templates (`config/media_analysis.yaml`, `config/issue_analysis.yaml`)
-- Prompt templates reuse `1_prompt` template structure for all prompt directories
-- Dynamic prompt generation based on `number_of_prompts` with alphabetic naming (a_prompt, b_prompt, etc.)
-- Template variables managed through `config.yaml` → `prompts.template_variables`
-
-### Agent Development Patterns
-
-**📋 For comprehensive agent development guidelines, see [AGENT_DEVELOPMENT.md](./AGENT_DEVELOPMENT.md)**
-
-Key principles:
-- **Inherit from Shared Components**: Use `BaseAgentState`, `ExtractionMixin`, and `DatabaseMixin` as base classes
-- **Reuse Common Nodes**: Import shared node functions from `stromy.agents.shared.nodes`
-- **Extend When Needed**: Add agent-specific state fields, configuration parameters, and custom nodes
-- **Use Agent Templates**: Copy and modify the template in `stromy/agents/shared/templates/new_agent_template/`
-- **Dynamic Prompts**: **NEVER hardcode prompts in code** - always use prompt files in `prompts/` subfolders
-
-**Common Shared Node Functions**:
-- `initialize_files_list` - Initialize file list from configuration
-- `initialize_prompt_template` - Load prompts from folder with template variable support
-- `extract_to_database` - Save results to CSV files
-
-**Development Workflow**:
-1. **Individual Agents**: Create in `stromy/agents/[category]/[agent_name]/`
-2. **Multi-Agent Workflows**: Create in `stromy/workflows/[workflow_name]/`
-3. **Register in LangGraph**: Add to `langgraph.json` graphs section
+# View configuration details
+stromy config show config.yaml
+```
 
 ### Schema Visualization
-The schema visualization system provides tools to understand and document the structure of CSV databases generated by extraction workflows using Docker tbls.
+```bash
+# Generate interactive schema documentation
+stromy visualize-schema --input db/ --output schema_docs/
+```
 
-**Core Components:**
-- `stromy/utils/schema_visualizer.py` - Main visualization utilities and CSV-to-SQLite conversion
-- `stromy/cli/visualize_schema.py` - CLI subcommand for schema visualization
+## Available Agents
 
-**Key Features:**
-- **Schema Analysis**: Automatically detects table structures, data types, and relationships from CSV files
-- **Relationship Detection**: Identifies foreign key relationships based on `{table}_id` naming conventions
-- **Professional Documentation**: Uses Docker tbls to generate interactive HTML documentation with ER diagrams
-- **Visual ER Diagrams**: Creates comprehensive SVG diagrams showing table relationships
-- **Individual Table Docs**: Generates detailed documentation for each table with visual representations
+Stromy includes several pre-built LangGraph agents:
 
-**Generated Documentation:**
-- **README.md**: Main documentation with table overview and embedded ER diagram
-- **schema.svg**: Comprehensive ER diagram showing all table relationships
-- **Individual table files**: Detailed .md and .svg files for each table
-- **schema.json**: Structured metadata for programmatic access
-- **.tbls.yml**: Configuration file with custom titles and descriptions
+- **react_agent** - Conversational agent with tool capabilities
+- **retrieval_agent** - RAG-based document retrieval agent
+- **memory_agent** - Agent with persistent memory capabilities
+- **new_simple_agent** - Simple template agent
+- **data_enrichment_agent** - Data enrichment and processing
+- **cf_miner** - Context-free document mining agent
+
+Use `langgraph dev` to run the development server and interact with these agents.
+
+## Agent Development
+
+**📋 For comprehensive agent development guidelines, codebase structure, and implementation details, see [AGENT_DEVELOPMENT.md](./AGENT_DEVELOPMENT.md)**
 
 ## Important Notes
 
-- Project uses Python 3.8+ with Pydantic 2.0+
+- Project uses Python 3.12+ with Pydantic 2.0+
 - LangGraph integration requires `langgraph-cli[inmem]`
 - Document processing depends on `u_loader` and `pypdf`
 - Template files are packaged via `setuptools` configuration
 - Agent graphs must export a `graph` variable for LangGraph discovery
 
-## File Structure Conventions
+## Project Structure
 
-**Project Templates:**
+When you create a new project with `stromy init`, you get this structure:
+
 ```
-project_name/
-├── input_raw/              # Raw documents
-├── input_loaded/           # Processed documents
-├── intermediate_output/    # Processing intermediates
-├── db/                     # Database and indexes
-├── output/                 # Final results
-├── prompts/               # AI prompts and schemas
-│   ├── a_prompt/          # First prompt set
-│   │   ├── system.txt     # System role definition
-│   │   ├── human.txt      # Human interaction prompt
-│   │   └── response_format.py # Pydantic response schemas
-│   ├── b_prompt/          # Additional prompt sets (if number_of_prompts > 1)
-│   │   ├── system.txt     # System role definition
-│   │   ├── human.txt      # Human interaction prompt
-│   │   └── response_format.py # Pydantic response schemas
-└── config.yaml          # Project configuration (includes template_variables)
+my_project/
+├── input_raw/              # Place your raw documents here
+├── input_loaded/           # Processed documents appear here
+├── intermediate_output/    # Temporary processing files
+├── db/                     # Database files and indexes
+├── output/                 # Final results and extractions
+├── prompts/               # AI prompts (customize these)
+│   ├── prompt_1/
+│   │   ├── system.txt     # Define the AI's role
+│   │   ├── human.txt      # User interaction template
+│   │   └── response_format.py # Data structure definitions
+└── config.yaml           # Project configuration
 ```
 
-**Agent and Workflow Structure:**
-```
-stromy/
-├── agents/                 # Individual agents
-│   ├── shared/            # Shared components across agents
-│   │   ├── states/        # Base state classes and mixins
-│   │   │   ├── base.py    # BaseAgentState, ExtractionMixin, DatabaseMixin
-│   │   │   └── configurations.py # Base configuration classes
-│   │   ├── nodes/         # Common node functions
-│   │   │   ├── initialization.py # initialize_files_list, initialize_prompt_template
-│   │   │   └── extraction.py # extract_to_database
-│   │   ├── tools/         # Shared tool implementations
-│   │   └── templates/     # Agent templates for creating new agents
-│   │       └── new_agent_template/ # Template structure
-│   └── text_miner/        # Agent category
-│       └── cf_miner/      # Specific agent implementation
-│           ├── cf_miner.py # Main agent implementation
-│           └── utils/     # Agent utilities
-│               ├── __init__.py
-│               ├── nodes.py    # Agent nodes (imports shared + custom)
-│               ├── state.py    # State management (inherits from shared)
-│               └── tools.py    # Agent tools
-└── workflows/             # Multi-agent workflows
-    ├── issue_analysis/    # Issue analysis workflow
-    │   ├── issue_analysis.py # Main workflow orchestration
-    │   └── utils/         # Workflow utilities
-    │       ├── __init__.py
-    │       ├── nodes.py   # Workflow nodes
-    │       ├── state.py   # Workflow state management
-    │       └── tools.py   # Workflow tools
-    └── media_analysis/    # Media analysis workflow (if exists)
-        ├── media_analysis.py
-        └── utils/
-```
+## Configuration Templates
+
+Choose from these project templates:
+- `config` - Basic configuration
+- `issue_analysis` - Issue analysis workflows
+- `media_analysis` - Media processing workflows
+- `web_sourcing` - Web data collection workflows
 
 ## Resources and Documentation
 
-- **Agent Development**: See [AGENT_DEVELOPMENT.md](./AGENT_DEVELOPMENT.md) for comprehensive guidelines on creating LangGraph agents
-- **LangGraph Documentation**: Use folder `@docs/LangGraph/official-docs/` for official LangGraph documentation
+- **Agent Development**: See [AGENT_DEVELOPMENT.md](./AGENT_DEVELOPMENT.md) for comprehensive development guidelines, codebase structure, and implementation patterns
+- **LangGraph Documentation**: Official documentation in `@docs/LangGraph/official-docs/`
 
-## Development Environment
+## Getting Help
 
-- **Recommended**: Use uv for fast dependency management: `uv sync --all-extras`
-- **Running commands**: Use `uv run` prefix for all Python commands to ensure correct environment
+- Use `stromy --help` for command overview
+- Use `stromy [command] --help` for specific command details
+- Check [AGENT_DEVELOPMENT.md](./AGENT_DEVELOPMENT.md) for development questions
