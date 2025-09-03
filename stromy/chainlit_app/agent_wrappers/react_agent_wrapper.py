@@ -145,20 +145,18 @@ class ReactAgentWrapper(AgentWrapper):
     
     async def show_interface(self) -> None:
         """Show React Agent specific interface elements."""
-        # Show capabilities
-        capabilities_text = "🎯 **React Agent Capabilities:**\n\n"
-        for capability in self.get_capabilities():
-            capabilities_text += f"• {capability}\n"
-        
-        capabilities_text += (
-            "\n💡 **Tips:**\n"
-            "• Ask complex questions that require multi-step reasoning\n"
-            "• Request specific tools or information retrieval\n" 
-            "• Use follow-up questions to dive deeper into topics\n"
-            "• The agent will show you which tools it uses during processing"
-        )
-        
-        await cl.Message(content=capabilities_text).send()
+        # Simple welcome message focused on the agent's purpose
+        await cl.Message(
+            content="🎯 **React Agent Ready!**\n\n"
+                   "I'm a conversational agent with advanced reasoning and tool capabilities. "
+                   "I can help you solve complex problems step by step.\n\n"
+                   "💡 **What I can do:**\n"
+                   "• Multi-step problem solving\n"
+                   "• Tool calling and execution\n"
+                   "• Research and information retrieval\n"
+                   "• Dynamic conversation flow\n\n"
+                   "Just ask me anything and I'll show you my reasoning process!"
+        ).send()
     
     async def get_settings(self) -> Dict[str, Any]:
         """Get React Agent specific settings."""

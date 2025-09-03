@@ -274,26 +274,20 @@ class CFMinerWrapper(AgentWrapper):
     
     async def show_interface(self) -> None:
         """Show CF Miner specific interface elements."""
-        # Show capabilities and usage instructions
-        interface_text = "🎯 **CF Miner Capabilities:**\n\n"
-        for capability in self.get_capabilities():
-            interface_text += f"• {capability}\n"
-        
-        interface_text += (
-            "\n⛏️ **How to use:**\n"
-            "1. Upload documents (PDF, TXT, MD) using the file upload button\n"
-            "2. Wait for documents to be prepared for mining\n"
-            "3. Ask me to extract specific information or patterns\n"
-            "4. Get structured insights and analysis results\n\n"
-            "💡 **Example mining requests:**\n"
-            "• 'Extract all dates and names from the documents'\n"
-            "• 'Find key themes and concepts'\n"
-            "• 'Identify important numbers and statistics'\n"
-            "• 'Generate a summary of main points'\n"
-            "• 'Look for patterns in the text structure'"
-        )
-        
-        await cl.Message(content=interface_text).send()
+        await cl.Message(
+            content="⛏️ **CF Miner Ready!**\n\n"
+                   "I'm a specialized document mining agent for context-free analysis. "
+                   "I can extract patterns, entities, and insights from your documents!\n\n"
+                   "📄 **To get started:**\n"
+                   "1. Upload documents (PDF, TXT, MD) using the file upload button\n"
+                   "2. Wait for mining preparation to complete\n"
+                   "3. Ask me to extract specific information or find patterns\n\n"
+                   "💡 **Try asking:**\n"
+                   "• 'Extract all dates and names'\n"
+                   "• 'Find key themes and concepts'\n"
+                   "• 'Identify important statistics'\n"
+                   "• 'Generate a summary of main points'"
+        ).send()
     
     async def get_settings(self) -> Dict[str, Any]:
         """Get CF Miner specific settings."""

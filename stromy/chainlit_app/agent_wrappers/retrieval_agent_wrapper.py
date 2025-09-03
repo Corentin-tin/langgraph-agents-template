@@ -228,25 +228,17 @@ class RetrievalAgentWrapper(AgentWrapper):
     
     async def show_interface(self) -> None:
         """Show Retrieval Agent specific interface elements."""
-        # Show capabilities and upload instructions
-        interface_text = "🎯 **Retrieval Agent Capabilities:**\n\n"
-        for capability in self.get_capabilities():
-            interface_text += f"• {capability}\n"
-        
-        interface_text += (
-            "\n📄 **How to use:**\n"
-            "1. Upload documents using the file upload button above\n"
-            "2. Wait for documents to be processed and indexed\n"
-            "3. Ask questions about the content of your documents\n"
-            "4. Get detailed answers with source citations\n\n"
-            "💡 **Tips:**\n"
-            "• Upload multiple related documents for comprehensive analysis\n"
-            "• Ask specific questions for more targeted responses\n"
-            "• Use follow-up questions to explore topics in depth\n"
-            "• Check the sources to verify information accuracy"
-        )
-        
-        await cl.Message(content=interface_text).send()
+        await cl.Message(
+            content="📚 **Retrieval Agent Ready!**\n\n"
+                   "I'm a document-based Q&A agent using RAG (Retrieval Augmented Generation). "
+                   "Upload your documents and ask me questions about their content!\n\n"
+                   "📄 **To get started:**\n"
+                   "1. Upload documents (PDF, TXT, MD) using the file upload button\n"
+                   "2. Wait for processing to complete\n"
+                   "3. Ask questions about your documents\n"
+                   "4. Get accurate answers with source citations\n\n"
+                   "💡 **Supported formats:** PDF, TXT, MD, JSON"
+        ).send()
     
     async def get_settings(self) -> Dict[str, Any]:
         """Get Retrieval Agent specific settings."""
