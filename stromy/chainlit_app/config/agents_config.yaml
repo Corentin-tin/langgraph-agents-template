@@ -1,0 +1,178 @@
+# Stromy Agents Configuration for Chainlit Interface
+# This file defines agent-specific settings for the web interface
+
+agents:
+  react_agent:
+    display_name: "React Agent"
+    description: "Conversational agent with advanced tool calling capabilities"
+    icon: "🔧"
+    category: "General Purpose"
+    features:
+      - "Tool calling and execution"
+      - "Multi-step reasoning"
+      - "Dynamic conversation flow"
+      - "Context-aware responses"
+    settings:
+      max_iterations: 10
+      show_tool_details: true
+      streaming_mode: true
+    ui_components:
+      - "tool_usage_display"
+      - "reasoning_steps"
+
+  retrieval_agent:
+    display_name: "Retrieval Agent"
+    description: "Document-based question answering using RAG"
+    icon: "📚"
+    category: "Document Processing"
+    features:
+      - "Document upload and processing"
+      - "Vector search and retrieval"
+      - "Question answering over documents"
+      - "Citation and source tracking"
+    settings:
+      chunk_size: 1000
+      max_sources: 5
+      similarity_threshold: 0.7
+    ui_components:
+      - "file_upload"
+      - "source_display"
+      - "document_viewer"
+    file_types:
+      - "text/plain"
+      - "application/pdf"
+      - ".txt"
+      - ".pdf"
+      - ".md"
+
+  memory_agent:
+    display_name: "Memory Agent"
+    description: "Agent with persistent conversation memory"
+    icon: "🧠"
+    category: "Conversational"
+    features:
+      - "Persistent conversation memory"
+      - "Context retention across sessions"
+      - "Long-term information storage"
+      - "Memory-based personalization"
+    settings:
+      max_facts: 50
+      memory_persistence: true
+      show_memory_updates: true
+      auto_summarize: false
+    ui_components:
+      - "memory_status"
+      - "memory_commands"
+
+  data_enrichment_agent:
+    display_name: "Data Enrichment Agent"
+    description: "Specialized in data processing and enrichment"
+    icon: "📊"
+    category: "Data Processing"
+    features:
+      - "Data processing and transformation"
+      - "Data validation and cleaning"
+      - "Format conversion and enrichment"
+      - "Structured data extraction"
+    settings:
+      auto_detect_format: true
+      validation_level: "medium"
+      max_file_size: 10
+      show_processing_steps: true
+    ui_components:
+      - "file_upload"
+      - "data_preview"
+      - "processing_results"
+    file_types:
+      - "text/csv"
+      - "application/json"
+      - "application/vnd.ms-excel"
+      - ".csv"
+      - ".json"
+      - ".xlsx"
+      - ".xls"
+
+  new_simple_agent:
+    display_name: "Simple Agent"
+    description: "Basic template agent for simple interactions"
+    icon: "💬"
+    category: "General Purpose"
+    features:
+      - "Basic conversation handling"
+      - "Simple query processing"
+      - "Template-based responses"
+      - "Lightweight interactions"
+    settings:
+      response_style: "friendly"
+      show_processing: true
+    ui_components:
+      - "simple_chat"
+
+  cf_miner:
+    display_name: "CF Miner"
+    description: "Context-free document mining agent"
+    icon: "⛏️"
+    category: "Document Processing"
+    features:
+      - "Document analysis and mining"
+      - "Context-free text extraction"
+      - "Pattern recognition in documents"
+      - "Structured information extraction"
+    settings:
+      mining_depth: "medium"
+      confidence_threshold: 0.6
+      max_results: 10
+      include_low_confidence: false
+    ui_components:
+      - "file_upload"
+      - "mining_results"
+      - "pattern_display"
+    file_types:
+      - "text/plain"
+      - "application/pdf"
+      - ".txt"
+      - ".pdf"
+      - ".md"
+
+# UI Configuration
+ui:
+  theme:
+    primary_color: "#F80061"
+    secondary_color: "#1A1A1A"
+  
+  layout:
+    show_agent_switcher: true
+    show_file_upload_area: true
+    show_settings_panel: true
+  
+  defaults:
+    welcome_message: true
+    agent_descriptions: true
+    capability_display: true
+
+# File Upload Configuration
+file_upload:
+  max_file_size_mb: 50
+  allowed_types:
+    - "text/plain"
+    - "application/pdf"
+    - "text/csv"
+    - "application/json"
+    - "application/vnd.ms-excel"
+    - "text/markdown"
+  
+  temp_storage_path: "/tmp/stromy_uploads"
+  cleanup_after_hours: 24
+
+# Session Configuration
+session:
+  max_inactive_time_hours: 24
+  cleanup_interval_hours: 1
+  max_message_history: 50
+  persistent_memory: true
+
+# Logging Configuration
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "chainlit_app.log"

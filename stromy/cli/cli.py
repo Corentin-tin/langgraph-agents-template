@@ -130,6 +130,71 @@ def cmd_process_docs(args) -> int:
 
 
 
+def cmd_serve(args) -> int:
+    """Handle the serve subcommand."""
+    try:
+        # Check if chainlit is available
+        try:
+            import chainlit as cl
+        except ImportError:
+            logger.error("Chainlit not installed. Install with: pip install stromy[chainlit]")
+            return 1
+        
+        # Get the path to the Chainlit app
+        from pathlib import Path
+        app_path = Path(__file__).parent.parent / "chainlit_app" / "app.py"
+        
+        if not app_path.exists():
+            logger.error(f"Chainlit app not found at {app_path}")
+            return 1
+        
+        # Prepare chainlit command
+        import subprocess
+        import sys
+        
+        cmd = [
+            sys.executable, "-m", "chainlit", "run", str(app_path),
+            "--host", args.host,
+            "--port", str(args.port)
+        ]
+        
+        if args.watch:
+            cmd.append("-w")
+        
+        if args.debug:
+            cmd.append("--debug")
+        
+        # Set environment variables if provided
+        env = None
+        if args.env_file:
+            import os
+            env = os.environ.copy()
+            # Load environment file
+            if Path(args.env_file).exists():
+                with open(args.env_file) as f:
+                    for line in f:
+                        if '=' in line and not line.strip().startswith('#'):
+                            key, value = line.strip().split('=', 1)
+                            env[key] = value
+        
+        logger.info(f"Starting Chainlit server at http://{args.host}:{args.port}")
+        logger.info("Press Ctrl+C to stop the server")
+        
+        # Run the chainlit server
+        result = subprocess.run(cmd, env=env)
+        return result.returncode
+        
+    except KeyboardInterrupt:
+        logger.info("Server stopped by user")
+        return 0
+    except Exception as e:
+        logger.error(f"Failed to start server: {e}")
+        if args.verbose:
+            import traceback
+            traceback.print_exc()
+        return 1
+
+
 def cmd_config(args) -> int:
     """Handle the config subcommand."""
     try:
@@ -238,6 +303,14 @@ stromy process-docs --input workspaces/projects/project_name/input_raw --output 
     # Schema visualization subcommand
     add_visualize_schema_parser(subparsers)
     
+    # Serve subcommand
+    serve_parser = subparsers.add_parser('serve', help='Start Chainlit web interface for agents')
+    serve_parser.add_argument('--host', default='0.0.0.0', help='Host to bind to (default: 0.0.0.0)')
+    serve_parser.add_argument('--port', type=int, default=8000, help='Port to bind to (default: 8000)')
+    serve_parser.add_argument('--watch', '-w', action='store_true', help='Enable auto-reload on code changes')
+    serve_parser.add_argument('--debug', action='store_true', help='Enable debug mode')
+    serve_parser.add_argument('--env-file', help='Path to environment file to load')
+    
     return parser
 
 
@@ -261,6 +334,8 @@ def main() -> int:
         return cmd_config(args)
     elif args.command == 'visualize-schema':
         return cmd_visualize_schema(args)
+    elif args.command == 'serve':
+        return cmd_serve(args)
     else:
         parser.print_help()
         return 1
