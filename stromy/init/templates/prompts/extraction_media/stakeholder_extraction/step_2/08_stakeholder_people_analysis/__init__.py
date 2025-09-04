@@ -1,1 +1,0 @@
-# Stakeholder People Analysis Extraction

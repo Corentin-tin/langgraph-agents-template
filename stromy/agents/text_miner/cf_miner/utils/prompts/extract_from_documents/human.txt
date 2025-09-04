@@ -1,6 +1,0 @@
-Please analyze the following document and extract the requested information:
-
-Document Content:
-{page_content}
-
-Extract the information according to the specified response format.
