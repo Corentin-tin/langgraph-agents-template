@@ -24,7 +24,20 @@ keywords = ["ai", "langgraph", "project-management", "document-processing", "cli
 dependencies = [
     "pydantic>=2.11.0",
     "langchain-core>=0.3.0",
+    "langchain-community>=0.3.0",
+    "langchain-openai>=0.3.0",
+    "langchain-anthropic>=0.1.23",
     "langchain-tavily>=0.2.11",
+    "langgraph>=0.6.6",
+    "langgraph-api>=0.4.7",
+    "langgraph-cli>=0.4.0",
+    "langgraph-checkpoint>=2.1.0",
+    "langgraph-sdk>=0.2.4",
+    "chainlit>=2.7.2",
+    "fastapi>=0.116.0",
+    "uvicorn>=0.30.0",
+    "pyyaml>=6.0.2",
+    "pandas>=2.3.0",
 ]
 
 [project.optional-dependencies]
@@ -40,16 +53,9 @@ config = [
     "pyyaml>=6.0.2"
 ]
 
-# LangGraph integration
-langgraph = [
-    "langgraph>=0.6.6",
-    "langgraph-api>=0.4.7",
-    "langgraph-cli>=0.4.0",
-    "langgraph-checkpoint>=2.1.0",
-    "langgraph-sdk>=0.2.4",
-    "langchain-community>=0.3.0",
-    "langchain-openai>=0.3.0",
-    "langchain-anthropic>=0.1.23"
+# LangGraph integration (additional packages)
+langgraph-extras = [
+    # Removed langgraph-studio due to dependency conflicts
 ]
 
 # Schema visualization
@@ -68,6 +74,19 @@ web-search = [
     "langchain-tavily"
 ]
 
+# Chainlit web interface
+chainlit = [
+    "chainlit>=2.7.2",
+    "fastapi>=0.116.0",
+    "uvicorn>=0.30.0",
+]
+
+# Chainlit web interface (additional packages)
+chainlit-extras = [
+    "fastapi>=0.116.0",
+    "uvicorn>=0.30.0",
+]
+
 # Development dependencies
 dev = [
     "pytest>=8.4.0",
@@ -84,7 +103,12 @@ test = [
     "pytest>=8.4.0",
     "pytest-cov>=6.0.0",
     "pytest-mock>=3.14.0",
-    "coverage>=7.10.0"
+    "pytest-asyncio>=0.23.0",
+    "coverage>=7.10.0",
+    "httpx>=0.25.0",
+    "pytest-xdist>=3.5.0",
+    "pytest-benchmark>=4.0.0",
+    "faker>=20.0.0"
 ]
 
 # Documentation dependencies
@@ -96,7 +120,7 @@ docs = [
 
 # Full installation with all optional dependencies
 full = [
-    "stromy[document-processing,config,langgraph,schema-viz,url-processing,web-search]"
+    "stromy[document-processing,config,langgraph-extras,schema-viz,url-processing,web-search,chainlit-extras]"
 ]
 
 [project.scripts]
