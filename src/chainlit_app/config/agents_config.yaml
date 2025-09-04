@@ -1,17 +1,17 @@
-# Stromy Agents Configuration for Chainlit Interface
+# LangGraph Agents Template Configuration for Chainlit Interface
 # This file defines agent-specific settings for the web interface
 
 agents:
   react_agent:
     display_name: "React Agent"
-    description: "Conversational agent with advanced tool calling capabilities"
+    description: "Tool-calling conversational agent with multi-step reasoning capabilities"
     icon: "/public/icons/react.png"
     category: "General Purpose"
     features:
-      - "Tool calling and execution"
-      - "Multi-step reasoning"
-      - "Dynamic conversation flow"
-      - "Context-aware responses"
+      - "Dynamic tool calling and execution"
+      - "Multi-step reasoning and planning"
+      - "Conversation context management"
+      - "Error handling and recovery"
     settings:
       max_iterations: 10
       show_tool_details: true
@@ -22,14 +22,14 @@ agents:
 
   retrieval_agent:
     display_name: "Retrieval Agent"
-    description: "Document-based question answering using RAG"
+    description: "RAG-based agent for document question answering and knowledge retrieval"
     icon: "/public/icons/retrieval.png"
     category: "Document Processing"
     features:
       - "Document upload and processing"
       - "Vector search and retrieval"
       - "Question answering over documents"
-      - "Citation and source tracking"
+      - "Source citation and tracking"
     settings:
       chunk_size: 1000
       max_sources: 5
@@ -47,13 +47,13 @@ agents:
 
   memory_agent:
     display_name: "Memory Agent"
-    description: "Agent with persistent conversation memory"
+    description: "Conversational agent with persistent memory across sessions"
     icon: "/public/icons/memory.png"
     category: "Conversational"
     features:
       - "Persistent conversation memory"
       - "Context retention across sessions"
-      - "Long-term information storage"
+      - "Fact extraction and storage"
       - "Memory-based personalization"
     settings:
       max_facts: 50
@@ -66,7 +66,7 @@ agents:
 
   data_enrichment_agent:
     display_name: "Data Enrichment Agent"
-    description: "Specialized in data processing and enrichment"
+    description: "Specialized agent for data processing, transformation, and enrichment"
     icon: "/public/icons/dataEnrichment.png"
     category: "Data Processing"
     features:
@@ -94,9 +94,9 @@ agents:
 
   new_simple_agent:
     display_name: "Simple Agent"
-    description: "Basic template agent for simple interactions"
+    description: "Basic conversational agent template for custom development"
     icon: "/public/icons/simple.png"
-    category: "General Purpose"
+    category: "Templates"
     features:
       - "Basic conversation handling"
       - "Simple query processing"

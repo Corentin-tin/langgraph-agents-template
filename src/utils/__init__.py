@@ -1,4 +1,4 @@
-# This file makes 'stromy.utils' a Python package.
+# This file makes the utils package available for agent development.
 
 # Import all utilities for easy access
 from .file_operations import (

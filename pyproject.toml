@@ -3,24 +3,25 @@ requires = ["setuptools>=61.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "stromy"
-version = "0.2.0"
-description = "A comprehensive library for LangGraph-based AI project initialization, document processing, and workflow management."
+name = "langgraph-agents-template"
+version = "1.0.0"
+description = "A comprehensive template repository for developing LangGraph-based AI agents with Chainlit integration."
 authors = [
     { name = "Corentin Merle", email = "corentin.merle@hotmail.com" }
 ]
 readme = "README.md"
 requires-python = ">=3.12"
 classifiers = [
-    "Development Status :: 4 - Beta",
+    "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Developers",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3 :: Only",
     "Topic :: Software Development :: Libraries :: Python Modules",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Software Development :: Code Generators",
 ]
-keywords = ["ai", "langgraph", "project-management", "document-processing", "cli"]
+keywords = ["ai", "langgraph", "agents", "templates", "chainlit", "llm", "agent-development"]
 dependencies = [
     "pydantic>=2.11.0",
     "langchain-core>=0.3.0",
@@ -29,10 +30,6 @@ dependencies = [
     "langchain-anthropic>=0.1.23",
     "langchain-tavily>=0.2.11",
     "langgraph>=0.6.6",
-    "langgraph-api>=0.4.7",
-    "langgraph-cli>=0.4.0",
-    "langgraph-checkpoint>=2.1.0",
-    "langgraph-sdk>=0.2.4",
     "chainlit>=2.7.2",
     "fastapi>=0.116.0",
     "uvicorn>=0.30.0",
@@ -43,25 +40,15 @@ dependencies = [
 [project.optional-dependencies]
 # Document processing with advanced features
 document-processing = [
-    "u_loader @ git+https://github.com/Corentin-tin/u-loader",
     "pypdf",
     "langchain-community"
 ]
 
-# Configuration file support
-config = [
-    "pyyaml>=6.0.2"
-]
-
-# LangGraph integration (additional packages)
-langgraph-extras = [
-    # Removed langgraph-studio due to dependency conflicts
-]
-
-# Schema visualization
-schema-viz = [
-    "pandas>=2.3.0",
-    "pyyaml>=6.0.2"
+# Chainlit web interface
+chainlit = [
+    "chainlit>=2.7.2",
+    "fastapi>=0.116.0",
+    "uvicorn>=0.30.0",
 ]
 
 # URL to markdown processing
@@ -72,19 +59,6 @@ url-processing = [
 # Web search and sourcing
 web-search = [
     "langchain-tavily"
-]
-
-# Chainlit web interface
-chainlit = [
-    "chainlit>=2.7.2",
-    "fastapi>=0.116.0",
-    "uvicorn>=0.30.0",
-]
-
-# Chainlit web interface (additional packages)
-chainlit-extras = [
-    "fastapi>=0.116.0",
-    "uvicorn>=0.30.0",
 ]
 
 # Development dependencies
@@ -120,29 +94,25 @@ docs = [
 
 # Full installation with all optional dependencies
 full = [
-    "stromy[document-processing,config,langgraph-extras,schema-viz,url-processing,web-search,chainlit-extras]"
+    "langgraph-agents-template[document-processing,url-processing,web-search,chainlit,dev,test]"
 ]
 
-[project.scripts]
-stromy = "stromy.cli.cli:main"
-
-[project.entry-points."console_scripts"]
-stromy = "stromy.cli.cli:main"
+# Remove CLI entry points since this is a template repository
+# [project.scripts]
+# [project.entry-points."console_scripts"]
 
 [tool.setuptools.packages.find]
-include = ["stromy*"]
-exclude = ["tests*", "docs*", "workspaces*"]
+include = ["src*"]
+exclude = ["tests*", "docs*", "examples*"]
 
 [tool.setuptools]
 include-package-data = true
 
 [tool.setuptools.package-data]
-stromy = [
-    "init/templates/**/*",
-    "init/templates/**/*.txt",
-    "init/templates/**/*.py",
-    "init/templates/**/*.yaml",
+"*" = [
     "agents/**/prompts/**/*",
     "agents/**/prompts/**/*.txt",
-    "agents/**/prompts/**/*.py"
+    "agents/**/prompts/**/*.py",
+    "chainlit_app/config/**/*",
+    "chainlit_app/config/**/*.yaml",
 ]

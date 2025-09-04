@@ -1,7 +1,8 @@
 """
-Database operations utilities for Stromy.
+Database operations utilities for LangGraph agents.
 
-This module provides utilities for extracting and saving data to various database formats.
+This module provides utilities for extracting and saving data to various database formats,
+commonly used in agent workflows for data persistence and processing.
 """
 
 import logging

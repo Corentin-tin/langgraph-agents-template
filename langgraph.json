@@ -1,11 +1,11 @@
 {
   "dependencies": ["."],
   "graphs": {
-    "react_agent": "stromy.agents.general.react_agent.graph:graph",
-    "retrieval_agent": "stromy.agents.general.retrieval_agent.graph:graph",
-    "new_simple_agent": "stromy.agents.general.new_simple_agent.graph:graph",
-    "memory_agent": "stromy.agents.general.memory_agent.graph:graph",
-    "data_enrichment_agent": "stromy.agents.general.data_enrichment_agent.graph:graph"
+    "react_agent": "src.agents.general.react_agent.graph:graph",
+    "retrieval_agent": "src.agents.general.retrieval_agent.graph:graph",
+    "new_simple_agent": "src.agents.general.new_simple_agent.graph:graph",
+    "memory_agent": "src.agents.general.memory_agent.graph:graph",
+    "data_enrichment_agent": "src.agents.general.data_enrichment_agent.graph:graph"
   },
   "env": ".env",
   "image_distro": "wolfi"

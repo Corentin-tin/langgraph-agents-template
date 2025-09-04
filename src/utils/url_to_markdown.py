@@ -77,7 +77,7 @@ def convert_url_to_markdown(
         except ImportError as e:
             error_msg = (
                 "MarkItDown library is not installed. "
-                "Please install with: pip install 'markitdown[all]' or pip install 'stromy[url-processing]'"
+                "Please install with: pip install 'markitdown[all]' or pip install 'langgraph-agents-template[url-processing]'"
             )
             logger.error(error_msg)
             return False, "", error_msg

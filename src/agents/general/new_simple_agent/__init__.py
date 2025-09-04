@@ -1,6 +1,7 @@
-"""New Simple Agent - A custom LangGraph agent following Stromy conventions.
+"""New Simple Agent - A basic LangGraph agent template.
 
-This module defines a custom graph following stromy conventions.
+This module defines a simple conversational agent that serves as a template
+for building custom agents following LangGraph best practices.
 """
 
 from .graph import graph

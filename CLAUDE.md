@@ -1,164 +1,219 @@
-# CLAUDE.md
-
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+# LangGraph Agents Template - Development Guide
 
 ## Project Overview
 
-Stromy is a comprehensive framework for developing LangGraph-based AI report and analysis generation applications. It provides CLI tools for project scaffolding, document processing, and agent workflow management.
+This repository provides a comprehensive template for developing LangGraph-based AI agents with Chainlit web interface integration. It includes 5 working agent templates that demonstrate different patterns and capabilities.
 
 ## Key Components
 
 **Core Architecture:**
-- `stromy/cli/` - Command-line interface with subcommands for `init`, `process-docs`, `config`, and `visualize-schema`
-- `stromy/init/` - Project structure creation and configuration management
-- `stromy/utils/` - Utility functions for document loading, file operations, template processing, database operations, and schema visualization
-- `stromy/agents/` - Individual LangGraph-based AI agents (e.g., CF Miner)
-- `stromy/workflows/` - Orchestrated multi-agent workflows (e.g., Issue Analysis)
-- `workspaces/` - Working directory for projects and configurations
+- `src/agents/` - Agent template implementations with consistent structure
+- `src/chainlit_app/` - Complete Chainlit web interface for testing and interaction
+- `src/utils/` - Shared utilities for document processing, data operations, and prompt management
+- `langgraph.json` - Agent configuration and registration
+- Agent wrappers for seamless Chainlit integration
 
-**Main Entry Point:**
-- CLI command: `stromy` (defined in `stromy/cli/cli.py`)
-- Python entry point: `stromy.cli.cli:main`
+**Available Templates:**
+- **React Agent** - Tool-calling conversational agent
+- **Retrieval Agent** - RAG-based document Q&A
+- **Memory Agent** - Persistent conversation memory
+- **Data Enrichment Agent** - Structured data processing
+- **Simple Agent** - Basic template for custom development
 
-## Common Development Commands
+## Development Workflow
 
-### Installation and Setup
+### Quick Start
 ```bash
-# Create virtual environment and install all dependencies (recommended)
+# Clone and setup
+git clone https://github.com/your-org/langgraph-agents-template.git
+cd langgraph-agents-template
 uv sync --all-extras
 
-# Install in development mode
-uv pip install -e .
+# Configure environment
+cp .env.template .env
+# Edit .env with your API keys
 
-# Install with all optional dependencies
-uv pip install -e .[full]
-
-# Install specific feature sets
-uv pip install -e .[document-processing,config,langgraph,schema-viz]
-
-# Create virtual environment
-uv venv
-source .venv/bin/activate  # On Unix/macOS
-# or
-.venv\Scripts\activate     # On Windows
+# Start web interface
+chainlit run src/chainlit_app/app.py -w
 ```
 
-### Testing
+### Template Customization
+1. **Choose Template**: Select the agent that best matches your use case
+2. **Copy Structure**: Create a new agent directory following the established pattern
+3. **Customize Components**: Modify state, nodes, tools, and prompts
+4. **Register Agent**: Add to `langgraph.json` and create Chainlit wrapper
+5. **Test & Iterate**: Use the web interface for rapid development
+
+### Agent Structure
+Each agent follows this consistent pattern:
+```
+agent_name/
+├── __init__.py              # Module initialization
+├── graph.py                 # LangGraph workflow definition
+└── utils/
+    ├── context.py           # Agent context and configuration
+    ├── nodes.py             # Node implementations
+    ├── state.py             # State schema definitions
+    ├── tools.py             # Agent-specific tools
+    └── prompts/             # Dynamic prompt templates
+        └── [prompt_name]/
+            ├── system.txt   # System instructions
+            ├── human.txt    # Human message template
+            └── response_format.py  # Pydantic schemas
+```
+
+## Key Features
+
+### LangGraph Integration
+- **StateGraph Architecture**: Each agent implements a clear state management pattern
+- **Node-based Processing**: Modular node functions for different processing steps
+- **Conditional Routing**: Smart routing between nodes based on state
+- **Tool Integration**: Seamless tool calling and execution
+
+### Chainlit Web Interface
+- **Agent Selection**: Easy switching between different agent templates
+- **Real-time Testing**: Interactive testing of agent capabilities
+- **File Upload**: Support for document processing agents
+- **Streaming Responses**: Real-time response streaming for better UX
+
+### Shared Utilities
+- **Document Loading**: Advanced document processing with metadata support
+- **Database Operations**: Data persistence and CSV operations
+- **Prompt Management**: Dynamic prompt loading and template processing
+- **Template Processing**: Variable substitution and template management
+
+## Best Practices
+
+### Agent Development
+- **Follow Patterns**: Use the established directory structure and naming conventions
+- **Modular Design**: Keep nodes, tools, and prompts separate and focused
+- **Error Handling**: Implement robust error handling in all components
+- **Documentation**: Maintain clear docstrings and comments
+
+### Code Organization
+- **State Management**: Define clear state schemas with TypedDict
+- **Context Pattern**: Use context classes for agent configuration
+- **Tool Integration**: Implement tools as separate, testable functions
+- **Prompt Management**: Store prompts in separate files, never hardcode
+
+### Testing and Deployment
+- **Web Interface Testing**: Use Chainlit for rapid development and testing
+- **Unit Testing**: Test individual components in isolation
+- **Integration Testing**: Test complete agent workflows
+- **Environment Management**: Use environment variables for all configuration
+
+## Common Patterns
+
+### Adding Memory
+```python
+# State schema with memory
+class MyAgentState(TypedDict):
+    messages: List[BaseMessage]
+    memory: Dict[str, Any]
+
+# Memory management in nodes
+def update_memory(state: MyAgentState, key: str, value: Any) -> MyAgentState:
+    if "memory" not in state:
+        state["memory"] = {}
+    state["memory"][key] = value
+    return state
+```
+
+### Tool Integration
+```python
+from langchain_core.tools import tool
+
+@tool
+def custom_tool(input_data: str) -> str:
+    """Custom tool for specific functionality."""
+    # Tool implementation
+    return processed_result
+
+# Add to agent graph
+from langgraph.prebuilt import create_tool_node
+tool_node = create_tool_node([custom_tool])
+```
+
+### Conditional Routing
+```python
+def route_condition(state: MyAgentState) -> str:
+    """Route based on state conditions."""
+    if state.get("needs_tools"):
+        return "tool_node"
+    elif state.get("needs_memory"):
+        return "memory_node"
+    return "final_node"
+
+# Add conditional edges
+builder.add_conditional_edges(
+    "decision_node",
+    route_condition,
+    {
+        "tool_node": "tool_node",
+        "memory_node": "memory_node", 
+        "final_node": "final_node"
+    }
+)
+```
+
+## Configuration Management
+
+### Environment Variables
 ```bash
-# Test CLI commands
-stromy --help
-stromy init --help
-stromy process-docs --help
-stromy config --help
-stromy visualize-schema --help
+# Required for most agents
+OPENAI_API_KEY=your_key
+ANTHROPIC_API_KEY=your_key
+
+# For retrieval capabilities
+TAVILY_API_KEY=your_key
+
+# Optional: LangSmith tracing
+LANGCHAIN_API_KEY=your_key
+LANGCHAIN_TRACING_V2=true
 ```
 
-### LangGraph Agent Development
-```bash
-# Run LangGraph development server (from project root)
-langgraph dev
-```
+### Agent Configuration
+Each agent can be configured via the `agents_config.yaml`:
+- Display settings for Chainlit interface
+- Feature flags and capabilities
+- UI component configuration
+- File type support
 
-## Common Workflows
+## Advanced Features
 
-### Creating a New Project
-```bash
-# Basic project creation
-stromy init --name my_project --base-folder workspaces/
+### Streaming Responses
+All agents support streaming responses through the Chainlit interface, providing real-time feedback during processing.
 
-# Create project with specific template
-stromy init --name analysis_project --config-template issue_analysis
+### File Processing
+Document processing agents support various file types:
+- PDF documents
+- Text files
+- Markdown files
+- CSV data files
+- Excel spreadsheets
 
-# Create project with custom prompts
-stromy init --name my_project --prompts extraction analysis validation
-```
+### Memory Persistence
+Memory-enabled agents can maintain context across sessions and store important information for personalized interactions.
 
-### Processing Documents
-```bash
-# Process documents with OCR
-stromy process-docs --input project/input_raw --output project/input_loaded --ocr --recursive
+## Troubleshooting
 
-# Process without OCR
-stromy process-docs --input documents/ --output processed/ --recursive
-```
+### Common Issues
+1. **Import Errors**: Ensure all dependencies are installed via `uv sync --all-extras`
+2. **API Key Issues**: Verify environment variables in `.env` file
+3. **Graph Compilation**: Check that all nodes are properly connected
+4. **Chainlit Integration**: Verify wrapper implementation and configuration
 
-### Configuration Management
-```bash
-# Create configuration file
-stromy config create --name project --output config.yaml
+### Development Tips
+- Use the Chainlit interface for rapid testing and debugging
+- Enable LangSmith tracing for detailed execution monitoring
+- Implement comprehensive logging for production debugging
+- Follow the established patterns for consistency
 
-# Validate configuration
-stromy config validate config.yaml
+## Next Steps
 
-# View configuration details
-stromy config show config.yaml
-```
+1. **Explore Templates**: Try each agent template to understand their capabilities
+2. **Read Documentation**: Review `TEMPLATE_USAGE.md` for detailed customization guide
+3. **Build Your Agent**: Choose a template and start customizing for your use case
+4. **Contribute**: Share improvements back to the template repository
 
-### Schema Visualization
-```bash
-# Generate interactive schema documentation
-stromy visualize-schema --input db/ --output schema_docs/
-```
-
-## Available Agents
-
-Stromy includes several pre-built LangGraph agents:
-
-- **react_agent** - Conversational agent with tool capabilities
-- **retrieval_agent** - RAG-based document retrieval agent
-- **memory_agent** - Agent with persistent memory capabilities
-- **new_simple_agent** - Simple template agent
-- **data_enrichment_agent** - Data enrichment and processing
-- **cf_miner** - Context-free document mining agent
-
-Use `langgraph dev` to run the development server and interact with these agents.
-
-## Agent Development
-
-**📋 For comprehensive agent development guidelines, codebase structure, and implementation details, see [AGENT_DEVELOPMENT.md](./AGENT_DEVELOPMENT.md)**
-
-## Important Notes
-
-- Project uses Python 3.12+ with Pydantic 2.0+
-- LangGraph integration requires `langgraph-cli[inmem]`
-- Document processing depends on `u_loader` and `pypdf`
-- Template files are packaged via `setuptools` configuration
-- Agent graphs must export a `graph` variable for LangGraph discovery
-
-## Project Structure
-
-When you create a new project with `stromy init`, you get this structure:
-
-```
-my_project/
-├── input_raw/              # Place your raw documents here
-├── input_loaded/           # Processed documents appear here
-├── intermediate_output/    # Temporary processing files
-├── db/                     # Database files and indexes
-├── output/                 # Final results and extractions
-├── prompts/               # AI prompts (customize these)
-│   ├── prompt_1/
-│   │   ├── system.txt     # Define the AI's role
-│   │   ├── human.txt      # User interaction template
-│   │   └── response_format.py # Data structure definitions
-└── config.yaml           # Project configuration
-```
-
-## Configuration Templates
-
-Choose from these project templates:
-- `config` - Basic configuration
-- `issue_analysis` - Issue analysis workflows
-- `media_analysis` - Media processing workflows
-- `web_sourcing` - Web data collection workflows
-
-## Resources and Documentation
-
-- **Agent Development**: See [AGENT_DEVELOPMENT.md](./AGENT_DEVELOPMENT.md) for comprehensive development guidelines, codebase structure, and implementation patterns
-- **LangGraph Documentation**: Official documentation in `@docs/LangGraph/official-docs/`
-
-## Getting Help
-
-- Use `stromy --help` for command overview
-- Use `stromy [command] --help` for specific command details
-- Check [AGENT_DEVELOPMENT.md](./AGENT_DEVELOPMENT.md) for development questions
+This template repository provides everything you need to build production-ready LangGraph agents with professional web interfaces. Happy building! 🚀
