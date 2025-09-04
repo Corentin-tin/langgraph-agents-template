@@ -5,7 +5,7 @@ agents:
   react_agent:
     display_name: "React Agent"
     description: "Conversational agent with advanced tool calling capabilities"
-    icon: "🔧"
+    icon: "/public/icons/react.png"
     category: "General Purpose"
     features:
       - "Tool calling and execution"
@@ -23,7 +23,7 @@ agents:
   retrieval_agent:
     display_name: "Retrieval Agent"
     description: "Document-based question answering using RAG"
-    icon: "📚"
+    icon: "/public/icons/retrieval.png"
     category: "Document Processing"
     features:
       - "Document upload and processing"
@@ -48,7 +48,7 @@ agents:
   memory_agent:
     display_name: "Memory Agent"
     description: "Agent with persistent conversation memory"
-    icon: "🧠"
+    icon: "/public/icons/memory.png"
     category: "Conversational"
     features:
       - "Persistent conversation memory"
@@ -67,7 +67,7 @@ agents:
   data_enrichment_agent:
     display_name: "Data Enrichment Agent"
     description: "Specialized in data processing and enrichment"
-    icon: "📊"
+    icon: "/public/icons/dataEnrichment.png"
     category: "Data Processing"
     features:
       - "Data processing and transformation"
@@ -95,7 +95,7 @@ agents:
   new_simple_agent:
     display_name: "Simple Agent"
     description: "Basic template agent for simple interactions"
-    icon: "💬"
+    icon: "/public/icons/simple.png"
     category: "General Purpose"
     features:
       - "Basic conversation handling"
@@ -111,7 +111,7 @@ agents:
   cf_miner:
     display_name: "CF Miner"
     description: "Context-free document mining agent"
-    icon: "⛏️"
+    icon: "/public/icons/cf-miner.svg"
     category: "Document Processing"
     features:
       - "Document analysis and mining"
@@ -137,8 +137,8 @@ agents:
 # UI Configuration
 ui:
   theme:
-    primary_color: "#F80061"
-    secondary_color: "#1A1A1A"
+    primary_color: "#A68C5A"
+    secondary_color: "#A68C5A"
   
   layout:
     show_agent_switcher: true
