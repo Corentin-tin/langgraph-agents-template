@@ -13,7 +13,7 @@ from typing import Dict, Any, List
 import chainlit as cl
 from langchain_core.messages import HumanMessage, AIMessage
 
-from stromy.chainlit_app.agent_wrappers.base import AgentWrapper
+from src.chainlit_app.agent_wrappers.base import AgentWrapper
 
 # Initialize logger
 logger = logging.getLogger(__name__)

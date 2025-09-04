@@ -7,7 +7,7 @@ from dataclasses import dataclass, field, fields
 from pathlib import Path
 from typing import Annotated, Any, Dict, Literal
 
-from stromy.utils.prompt_loader import load_all_prompts_from_subfolders, Prompt
+from src.utils.prompt_loader import load_all_prompts_from_subfolders, Prompt
 
 
 @dataclass(kw_only=True)

@@ -17,9 +17,9 @@ import chainlit as cl
 from langchain_core.messages import HumanMessage
 from langchain.schema.runnable.config import RunnableConfig
 
-from stromy.chainlit_app.utils.streaming_utils import StreamingHandler
-from stromy.chainlit_app.agent_wrappers.base import AgentWrapper
-from stromy.chainlit_app.agent_wrappers import get_wrapper_for_agent
+from src.chainlit_app.utils.streaming_utils import StreamingHandler
+from src.chainlit_app.agent_wrappers.base import AgentWrapper
+from src.chainlit_app.agent_wrappers import get_wrapper_for_agent
 
 # Initialize logger
 logger = logging.getLogger(__name__)

@@ -8,13 +8,12 @@ to integrate them with Chainlit's web interface.
 import logging
 from typing import Dict, Type
 
-from stromy.chainlit_app.agent_wrappers.base import AgentWrapper
-from stromy.chainlit_app.agent_wrappers.react_agent_wrapper import ReactAgentWrapper
-from stromy.chainlit_app.agent_wrappers.retrieval_agent_wrapper import RetrievalAgentWrapper
-from stromy.chainlit_app.agent_wrappers.memory_agent_wrapper import MemoryAgentWrapper
-from stromy.chainlit_app.agent_wrappers.simple_agent_wrapper import SimpleAgentWrapper
-from stromy.chainlit_app.agent_wrappers.data_enrichment_wrapper import DataEnrichmentAgentWrapper
-from stromy.chainlit_app.agent_wrappers.cf_miner_wrapper import CFMinerWrapper
+from src.chainlit_app.agent_wrappers.base import AgentWrapper
+from src.chainlit_app.agent_wrappers.react_agent_wrapper import ReactAgentWrapper
+from src.chainlit_app.agent_wrappers.retrieval_agent_wrapper import RetrievalAgentWrapper
+from src.chainlit_app.agent_wrappers.memory_agent_wrapper import MemoryAgentWrapper
+from src.chainlit_app.agent_wrappers.simple_agent_wrapper import SimpleAgentWrapper
+from src.chainlit_app.agent_wrappers.data_enrichment_wrapper import DataEnrichmentAgentWrapper
 
 # Initialize logger
 logger = logging.getLogger(__name__)
@@ -26,7 +25,6 @@ AGENT_WRAPPERS: Dict[str, Type[AgentWrapper]] = {
     "memory_agent": MemoryAgentWrapper,
     "new_simple_agent": SimpleAgentWrapper,
     "data_enrichment_agent": DataEnrichmentAgentWrapper,
-    "cf_miner": CFMinerWrapper,
 }
 
 

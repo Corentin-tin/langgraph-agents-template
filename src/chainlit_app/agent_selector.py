@@ -116,7 +116,7 @@ class AgentSelector:
     async def _import_agent_wrapper(self, agent_name: str) -> 'AgentWrapper':
         """Import and initialize the appropriate agent wrapper."""
         # Import the specific wrapper for this agent
-        from stromy.chainlit_app.agent_wrappers import get_wrapper_for_agent
+        from src.chainlit_app.agent_wrappers import get_wrapper_for_agent
         
         # Get the agent module path from config
         agent_module_path = self.agents_config[agent_name]
@@ -134,7 +134,6 @@ class AgentSelector:
             "memory_agent": "Agent with persistent memory for maintaining conversation context",
             "data_enrichment_agent": "Specialized in data processing, enrichment, and transformation tasks",
             "new_simple_agent": "Basic template agent for simple conversational interactions",
-            "cf_miner": "Context-free document mining agent for extracting insights from documents"
         }
         
         return descriptions.get(agent_name, f"LangGraph agent: {agent_name}")
@@ -172,12 +171,6 @@ class AgentSelector:
                 "Template-based responses",
                 "Lightweight interactions"
             ],
-            "cf_miner": [
-                "Document analysis and mining",
-                "Context-free text extraction",
-                "Pattern recognition in documents",
-                "Structured information extraction"
-            ]
         }
         
         return capabilities.get(agent_name, ["General purpose agent functionality"])

@@ -108,32 +108,6 @@ agents:
     ui_components:
       - "simple_chat"
 
-  cf_miner:
-    display_name: "CF Miner"
-    description: "Context-free document mining agent"
-    icon: "/public/icons/cf-miner.svg"
-    category: "Document Processing"
-    features:
-      - "Document analysis and mining"
-      - "Context-free text extraction"
-      - "Pattern recognition in documents"
-      - "Structured information extraction"
-    settings:
-      mining_depth: "medium"
-      confidence_threshold: 0.6
-      max_results: 10
-      include_low_confidence: false
-    ui_components:
-      - "file_upload"
-      - "mining_results"
-      - "pattern_display"
-    file_types:
-      - "text/plain"
-      - "application/pdf"
-      - ".txt"
-      - ".pdf"
-      - ".md"
-
 # UI Configuration
 ui:
   theme:
