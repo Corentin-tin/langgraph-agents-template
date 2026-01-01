@@ -196,6 +196,7 @@ LANGCHAIN_TRACING_V2=true
 
 - **[TEMPLATE_USAGE.md](TEMPLATE_USAGE.md)**: Complete guide for using this repository as a template
 - **[AGENT_DEVELOPMENT.md](AGENT_DEVELOPMENT.md)**: Agent development guidelines and best practices
+- **[TRACING.md](TRACING.md)**: Guide for tracing and observability (LangSmith & Arize Phoenix)
 - **[Examples](examples/)**: Usage examples and tutorials
 
 ## Contributing
