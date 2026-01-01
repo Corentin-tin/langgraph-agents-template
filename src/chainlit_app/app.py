@@ -13,6 +13,11 @@ import yaml
 from pathlib import Path
 from typing import Dict, Any, Optional, List
 
+# Initialize Arize AX tracing before importing LangChain/LangGraph components
+# This must be done early to ensure all operations are traced
+from src.utils.tracing import setup_tracing
+setup_tracing()
+
 import chainlit as cl
 from langchain_core.messages import HumanMessage
 from langchain.schema.runnable.config import RunnableConfig
