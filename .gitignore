@@ -1,6 +1,9 @@
 # .github folder
 .gitattributes
 
+# MCP configuration (contains secrets)
+.mcp.json
+
 # Source Data folders
 knowledge_base/
 stromy/agents_template/
